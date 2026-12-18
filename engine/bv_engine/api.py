@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field, field_validator
 from . import ephemeris as E
 from .chart import natal_chart
 from .events import dt_of
+from .guide import guide
 from .forecast import month_forecast, personal_year, year_forecast
 from .planner import month_view, week_view
 from .people import RELATIONSHIPS, birth_of, delete_person, get_person, list_people, save_person
@@ -74,6 +75,12 @@ def get_chart(profile: str = "kat", tradition: str = Tradition, overlay: bool = 
         out["sky"] = [{k: p[k] for k in ("key", "g", "name", "lon", "pos", "house", "house_number", "retrograde")} for p in day["planets"]]
         out["sky_date"] = day["local_date"]
     return out
+
+
+@app.get("/api/guide")
+def get_guide(profile: str = "kat", tradition: str = Tradition):
+    """Planet and house reference, with the placements in your chart."""
+    return guide(_profile(profile), tradition)
 
 
 # --- calendar and forecast ----------------------------------------------------

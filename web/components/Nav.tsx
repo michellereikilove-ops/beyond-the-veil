@@ -11,13 +11,13 @@ const ICONS: Record<string, React.ReactNode> = {
   Forecast: <><path d="M3 17l5-5 4 4 8-8" /><path d="M15 8h5v5" /></>,
   Guide: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5M8 7h7" /></>,
 };
-const TABS: { name: string; href?: string }[] = [
+const TABS: { name: string; href: string }[] = [
   { name: "Today", href: "/" },
   { name: "Chart", href: "/chart" },
   { name: "Synastry", href: "/synastry" },
   { name: "Calendar", href: "/calendar" },
   { name: "Forecast", href: "/forecast" },
-  { name: "Guide" },
+  { name: "Guide", href: "/guide" },
 ];
 
 function Icon({ name }: { name: string }) {
@@ -26,20 +26,15 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-/** Tabs without a page yet show as coming soon. */
 export function Nav({ variant }: { variant: "bar" | "rail" }) {
   const path = usePathname() ?? "/";
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <nav aria-label="Main" className={variant === "bar" ? "nav" : "rail"}>
       {variant === "rail" && <Logo />}
-      {TABS.map((t) =>
-        t.href ? (
-          <Link key={t.name} href={t.href} aria-current={active(t.href) ? "page" : undefined}><Icon name={t.name} /><span>{t.name}</span></Link>
-        ) : (
-          <span key={t.name} className="navitem" title="Coming in a later milestone"><Icon name={t.name} /><span>{t.name}</span></span>
-        ),
-      )}
+      {TABS.map((t) => (
+        <Link key={t.name} href={t.href} aria-current={active(t.href) ? "page" : undefined}><Icon name={t.name} /><span>{t.name}</span></Link>
+      ))}
     </nav>
   );
 }

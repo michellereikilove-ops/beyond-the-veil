@@ -12,10 +12,13 @@ Built so far:
 - **Milestone 3**: the **Calendar** (Week rows with a "Plan this week" summary, Month grid with
   colored event dots and retrograde bars) and the **Forecast** (Month overview with a theme word,
   and your personal year from birthday to birthday on a timeline).
+- **Milestone 4**: the **Guide** (what each planet and house means, with Western and Vedic notes,
+  and an "In your chart" line computed from your natal chart: sign, house, nakshatra, dignity,
+  planets in each house and where its ruler sits).
 
 ```
 engine/   Python chart engine (Swiss Ephemeris via pyswisseph) + FastAPI + daily reading writer
-web/      Next.js app (Today, Chart, Synastry, Calendar, Forecast; Guide comes later)
+web/      Next.js app (Today, Chart, Synastry, Calendar, Forecast, Guide)
 ```
 
 ## Run it
