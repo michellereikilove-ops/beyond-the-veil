@@ -20,8 +20,8 @@ const PATH_D = STOPS.map((p, i) => {
   return `C${mx.toFixed(1)},${q.y.toFixed(1)} ${mx.toFixed(1)},${p.y.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`;
 }).join(" ");
 
-export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false }: {
-  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean;
+export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false, lead }: {
+  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean; lead?: React.ReactNode;
 }) {
   // On Today the written story stays folded away until asked for (Kat, 2026-12-18).
   const [showText, setShowText] = useState(!collapsible);
@@ -81,6 +81,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
         <p id="s-h" className="label">{title}</p>
       </div>
       )}
+      {lead}
       {/* Celestial player (Kat, 2026-12-18): a compact orb beside a star path of the
           day's planets, in the order the story visits them. The path draws in gold
           and each planet lights up as the narration reaches it. */}

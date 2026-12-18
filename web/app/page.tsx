@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell, TraditionToggle } from "@/components/Shell";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
-import { MoonCard } from "@/components/MoonCard";
+import { MoonCard, MoonHeadline } from "@/components/MoonCard";
 import { Story } from "@/components/Story";
 import { glyph, SIGN_GLYPH } from "@/lib/glyph";
 import { api, fmtMonth } from "@/lib/api";
@@ -62,7 +62,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects, tradition, set
           On a phone the two stack, Moon first. */}
       <div className="today-top">
         <MoonCard r={r} />
-        <Story text={r.story} title="" listenText="" intro={r.todays} collapsible />
+        <Story text={r.story} title="" listenText="" intro={r.todays} collapsible lead={<MoonHeadline r={r} />} />
       </div>
 
       {/* Sky over your chart */}
