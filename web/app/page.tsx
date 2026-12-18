@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
 import { TodayActions } from "@/components/TodayActions";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
-import { MoonIcon } from "@/components/MoonIcon";
+import { MoonCard } from "@/components/MoonCard";
 import { Story } from "@/components/Story";
-import { glyph } from "@/lib/glyph";
+import { glyph, SIGN_GLYPH } from "@/lib/glyph";
 import { api, fmtMonth } from "@/lib/api";
 import type { TodayReading } from "@/lib/types";
 import { useTradition } from "@/lib/useTradition";
@@ -46,7 +46,7 @@ export default function TodayPage() {
 
   return (
     <Shell kicker={r?.weekday ?? "\u00a0"} title={r?.date_label ?? "Today"} tradition={tradition} onTradition={setTradition}
-      shoot={r ? `${r.date}-${r.tradition}` : undefined} actions={<TodayActions />}>
+      actions={<TodayActions />}>
       {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} openAspects={openAspects} setOpenAspects={setOpenAspects} />}
     </Shell>
   );
@@ -60,16 +60,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
     <main className="main">
 
       {/* Moon */}
-      <section className="card" aria-labelledby="mo-h" style={{ flexDirection: "row", alignItems: "center", gap: 16, padding: "16px 18px" }}>
-        <MoonIcon fraction={r.moon.illumination} waxing={r.moon.waxing} />
-        <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
-          <p id="mo-h" className="label">Moon today</p>
-          <p style={{ margin: 0, font: "600 18px/1.2 var(--display)", color: "var(--cream)" }}>{r.moon.title}</p>
-          <p style={{ margin: 0, font: "400 12px/1.45 var(--body)", color: "var(--soft)" }}>
-            {r.moon.detail.map((d, i) => <span key={i}>{d}{i < r.moon.detail.length - 1 && <br />}</span>)}
-          </p>
-        </div>
-      </section>
+      <MoonCard r={r} />
 
       {/* Sky over your chart */}
       <section className="card" aria-labelledby="sky-h">
@@ -164,10 +155,6 @@ function aspectLines(r: TodayReading): WheelLine[] {
 
 
 
-const SIGN_GLYPH: Record<string, string> = {
-  Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋", Leo: "♌", Virgo: "♍",
-  Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑", Aquarius: "♒", Pisces: "♓",
-};
 
 /** Planets grouped by the house they stand in, houses in order: easy to skim. */
 function HouseGrid({ transits }: { transits: TodayReading["transits"] }) {
