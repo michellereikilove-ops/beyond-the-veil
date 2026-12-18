@@ -1,35 +1,37 @@
-/** One-line highlight of the Moon's pull on the Self: the phase (after Dane
- * Rudhyar's lunation cycle, light growing or shadow growing) sets the action,
- * the house the Moon is passing through sets where it lands. */
-export const PHASE_PULL: Record<string, string> = {
-  "New Moon": "plant one quiet intention for",
-  "Waxing Crescent": "take a brave first step toward",
-  "First Quarter": "decide and act on",
-  "Waxing Gibbous": "refine and polish",
-  "Full Moon": "see clearly and celebrate",
-  "Waning Gibbous": "share and give thanks for",
-  "Last Quarter": "let go of what no longer fits in",
-  "Waning Crescent": "rest, heal and forgive around",
+/** The Moon card's headline: an emotional line that sets the feeling of the day
+ * and a question that draws you into the reading below.
+ * The phase (after Dane Rudhyar's lunation cycle, light growing or shadow
+ * growing) sets the feeling; the house the Moon is passing through sets the
+ * question it asks of the Self. */
+export const PHASE_HEADLINE: Record<string, string> = {
+  "New Moon": "In the dark of the Moon, a seed is waiting for your intention",
+  "Waxing Crescent": "A thin silver light is calling you forward",
+  "First Quarter": "Half in light, half in shadow, the Moon asks you to choose",
+  "Waxing Gibbous": "The light is almost whole, and something in you is ripening",
+  "Full Moon": "Under the full Moon, nothing stays hidden",
+  "Waning Gibbous": "The light pours back out, carrying what you have learned",
+  "Last Quarter": "Half the light is leaving, and so is something you have outgrown",
+  "Waning Crescent": "In the last sliver of light, your soul asks for stillness",
 };
 
-/** What each house holds, phrased for the Self (house number 1-12, either tradition). */
-export const HOUSE_PULL: Record<number, string> = {
-  1: "who you are and how you show up",
-  2: "what you value and what sustains you",
-  3: "the words you speak and the people close by",
-  4: "your home, roots and inner foundation",
-  5: "your joy, creativity and play",
-  6: "your daily rhythm, work and body",
-  7: "your partnerships and closest bonds",
-  8: "what you share, fear and transform",
-  9: "what you believe and where you are headed",
-  10: "your calling and how you are seen",
-  11: "your friends, community and hopes",
-  12: "your inner world, dreams and rest",
+/** The question each house asks of the Self (house number 1-12, either tradition). */
+export const HOUSE_QUESTION: Record<number, string> = {
+  1: "Who are you becoming?",
+  2: "What is truly worth your energy?",
+  3: "Which words are waiting to be spoken?",
+  4: "Where does your heart feel at home?",
+  5: "What would you create if no one were watching?",
+  6: "What small rhythm could change everything?",
+  7: "Who is mirroring you right now?",
+  8: "What are you ready to let transform you?",
+  9: "Where is your faith leading you?",
+  10: "What is your calling asking of you?",
+  11: "Which dream are you meant to share?",
+  12: "What is whispering beneath the surface?",
 };
 
-export function moonPull(phase: string, house?: number): string | null {
-  const act = PHASE_PULL[phase];
-  if (!act) return null;
-  return `The Moon pulls you to ${act} ${house ? HOUSE_PULL[house] : "yourself"}.`;
+export function moonHeadline(phase: string, house?: number): { line: string; question: string | null } | null {
+  const line = PHASE_HEADLINE[phase];
+  if (!line) return null;
+  return { line: `${line}.`, question: house ? HOUSE_QUESTION[house] ?? null : null };
 }
