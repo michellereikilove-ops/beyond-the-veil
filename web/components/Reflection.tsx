@@ -50,7 +50,10 @@ export function Reflection({ date, word, tags, keys, prompt, tradition, children
   async function save() {
     setError("");
     try {
+      // Keep a sky-card share made since this box loaded.
+      const prev = (await loadJournal())[date];
       await saveEntry({
+        ...(prev?.shared ? { shared: true } : {}),
         date, word, tags, keys, prompt: prompt.replace(/^Sit with this:\s*/, ""), tradition, text,
         ...(eveningText.trim() ? { evening: eveningText } : {}), ...(mood ? { mood } : {}),
         saved: new Date().toISOString(),

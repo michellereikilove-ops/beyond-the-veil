@@ -74,6 +74,7 @@ export function JournalEntries({ refreshKey = 0 }: { refreshKey?: number }) {
                 </div>
                 {e.prompt && <p style={{ margin: 0, font: "italic 500 16px/1.4 var(--display)", color: "#c9b58a" }}>{e.prompt}</p>}
                 {e.mood && <span className="tag" style={{ alignSelf: "flex-start", color: "var(--gold-light)" }}>Energy · {e.mood}</span>}
+                {e.shared && <span className="tag" style={{ alignSelf: "flex-start" }}>Shared the day&apos;s sky</span>}
                 {e.text && <p style={{ margin: 0, font: "400 14px/1.6 var(--body)", color: "#e6e9ee", whiteSpace: "pre-wrap" }}>{e.text}</p>}
                 {e.evening && (
                   <p style={{ margin: 0, font: "400 14px/1.6 var(--body)", color: "#c3ccd5", whiteSpace: "pre-wrap" }}>

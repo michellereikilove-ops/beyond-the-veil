@@ -18,6 +18,7 @@ export interface JournalEntry {
   text: string;
   evening?: string;      // evening close, written after 6 PM
   mood?: string;         // energy check-in
+  shared?: boolean;      // shared or saved today's sky card; lights that day's star
   saved: string;         // ISO time
 }
 
@@ -38,6 +39,12 @@ export async function loadJournal(): Promise<Record<string, JournalEntry>> {
 
 export async function saveEntry(e: JournalEntry) {
   await api(`/journal/${e.date}`, { method: "PUT", headers: json, body: JSON.stringify(e) });
+}
+
+/** Sharing the day's sky card lights that day's star: mark it on the day's entry, keeping what's there. */
+export async function markShared(base: Omit<JournalEntry, "text" | "saved">) {
+  const prev = (await loadJournal())[base.date];
+  await saveEntry({ ...base, ...prev, text: prev?.text ?? "", shared: true, saved: new Date().toISOString() });
 }
 
 export async function deleteEntry(date: string) {

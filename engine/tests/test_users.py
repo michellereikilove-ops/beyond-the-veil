@@ -101,6 +101,15 @@ def test_journal_is_per_person_and_follows_the_login(tmp_path, monkeypatch):
     assert list(c.get("/api/journal", headers=OWNER).json()["entries"]) == ["2026-12-18"]
 
 
+def test_journal_keeps_sky_card_share(tmp_path, monkeypatch):
+    from bv_engine import journal
+    monkeypatch.setattr(journal, "JOURNAL_DIR", tmp_path / "journal")
+    c = _client(tmp_path, monkeypatch)
+    e = {"date": "2026-12-18", "word": "Feel", "text": "", "shared": True, "saved": "2026-12-18T19:00:00Z"}
+    assert c.put("/api/journal/2026-12-18", json=e, headers=OWNER).status_code == 200
+    assert c.get("/api/journal", headers=OWNER).json()["entries"]["2026-12-18"]["shared"] is True
+
+
 def test_journal_keeps_mood_and_evening_close(tmp_path, monkeypatch):
     from bv_engine import journal
     monkeypatch.setattr(journal, "JOURNAL_DIR", tmp_path / "journal")

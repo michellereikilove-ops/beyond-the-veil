@@ -339,6 +339,7 @@ class JournalIn(BaseModel):
     text: str = Field(max_length=20000)
     evening: str | None = Field(default=None, max_length=20000)  # evening close, same day
     mood: str | None = Field(default=None, max_length=30)        # energy check-in
+    shared: bool | None = None                                    # shared today's sky card (lights the day's star)
     saved: str = Field(max_length=40)
 
 
