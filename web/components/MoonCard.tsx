@@ -3,22 +3,33 @@
 import { useEffect, useState } from "react";
 import { Constellation, moonPath } from "@/components/MoonIcon";
 import { glyph, SIGN_GLYPH } from "@/lib/glyph";
-import { moonPull } from "@/lib/moonPhase";
+import { moonHeadline } from "@/lib/moonPhase";
 import type { TodayReading } from "@/lib/types";
 
 /** Moon today: a large Moon that moves into today's phase, its sign's constellation
- * behind it, sign / house / timing, and one line on the Moon's pull on the Self. */
+ * behind it, sign / house / timing, and a headline line and question on the Moon's pull on the Self. */
 export function MoonCard({ r }: { r: TodayReading }) {
   const m = r.moon;
   const house = r.transits.find((t) => t.key === "moon");
-  const pull = moonPull(m.phase, house?.house_number);
+  const head = moonHeadline(m.phase, house?.house_number);
   // detail[0] is "66% lit · waxing · entered Aries Dec 17 8:34 AM"; keep only the timing parts.
   const timing = [m.detail[0]?.split(" · ").slice(2).join(" · "), ...m.detail.slice(1)]
     .filter((d) => d && !d.startsWith("Nakshatra"));
   return (
     <section className="card" aria-labelledby="mo-h" style={{ gap: 12, padding: "18px 18px 20px", alignItems: "center", textAlign: "center", position: "relative", overflow: "hidden" }}>
-      {/* The Moon's pull on the Self leads the card, above the Moon (Kat, 2026-12-18). */}
-      {pull && <p style={{ margin: "2px 0 6px", font: "italic 500 20px/1.35 var(--display)", color: "var(--gold-light)", textShadow: "0 0 18px rgba(226,182,92,.35)" }}>{pull}</p>}
+      {/* Phase, then day and date, lead the card above the Moon (Kat, 2026-12-18). */}
+      <h2 id="mo-h" aria-label={`Moon today: ${m.phase} in ${m.sign}`} style={{ margin: 0, font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{m.phase}</h2>
+      <p style={{ margin: 0, font: "600 12px var(--body)", letterSpacing: ".16em", textTransform: "uppercase", color: "var(--gold)" }}>
+        {r.weekday} · {r.date_label}
+      </p>
+      {/* Headline: an emotional line from the phase and a question from the house,
+          to draw you into the day's reading (Kat, 2026-12-18). */}
+      {head && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, margin: "4px 0 6px", maxWidth: 340 }}>
+          <p style={{ margin: 0, font: "italic 500 24px/1.3 var(--display)", color: "var(--gold-light)", textShadow: "0 0 22px rgba(226,182,92,.45)" }}>{head.line}</p>
+          {head.question && <p style={{ margin: 0, font: "500 17px/1.35 var(--display)", letterSpacing: ".02em", color: "var(--cream)" }}>{head.question}</p>}
+        </div>
+      )}
       <div style={{ position: "relative", width: "72%", maxWidth: 260, aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {/* The Moon's sign written in the stars, drawing itself in behind the Moon. */}
         <span title={`${m.sign} constellation`} style={{ position: "absolute", inset: "-22%", opacity: 0.55, pointerEvents: "none" }}>
@@ -26,10 +37,6 @@ export function MoonCard({ r }: { r: TodayReading }) {
         </span>
         <PhaseMoon fraction={m.illumination} waxing={m.waxing} />
       </div>
-      <p style={{ margin: "4px 0 0", font: "600 12px var(--body)", letterSpacing: ".16em", textTransform: "uppercase", color: "var(--gold)" }}>
-        {r.weekday} · {r.date_label}
-      </p>
-      <h2 id="mo-h" aria-label={`Moon today: ${m.phase} in ${m.sign}`} style={{ margin: 0, font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{m.phase}</h2>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
         <Chip label="Sign"><span aria-hidden="true" style={{ color: "#8fd6d2", marginRight: 5 }}>{glyph(SIGN_GLYPH[m.sign] ?? "")}</span>{m.sign}</Chip>
         {house && <Chip label="House"><b style={{ color: "var(--gold-light)", marginRight: 5 }}>{house.house_number}</b>{house.house.split(" ").slice(1).join(" ")}</Chip>}
