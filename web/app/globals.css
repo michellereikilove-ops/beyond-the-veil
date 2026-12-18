@@ -189,6 +189,31 @@ textarea.journal {
 }
 .day-cell[data-today="true"] { border-color: var(--gold); background: rgba(226,182,92,.16); }
 .day-cell[aria-pressed="true"] { background: var(--gold); color: #0a1424; border-color: var(--gold); }
+.day-cell { min-height: 52px; transition: background .15s; }
+.day-cell:hover { background: rgba(226,182,92,.08); }
+.day-cell[data-busy="true"]:not([aria-pressed="true"]) { background: rgba(95,179,179,.08); }
+.day-cell[aria-pressed="true"] { box-shadow: 0 0 16px rgba(226,182,92,.45); }
+.moon-mark { position: absolute; top: -3px; right: -10px; font-size: 8px; color: var(--gold-light); }
+.day-cell[aria-pressed="true"] .moon-mark { color: #0a1424; }
+.ev { display: flex; flex-direction: column; gap: 3px; padding-left: 12px; border-left: 2px solid; }
+.week-row {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; padding: 14px 16px 14px 8px; border-radius: 16px;
+  background: linear-gradient(160deg, rgba(16,36,56,.7), rgba(8,18,32,.7)); border: 1px solid rgba(226,182,92,.22);
+}
+.week-row[data-today="true"] { border-color: var(--gold); background: linear-gradient(160deg, rgba(226,182,92,.14), rgba(8,18,32,.75)); box-shadow: 0 0 22px rgba(226,182,92,.15); }
+.week-date {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 2px 0;
+  background: none; border: 0; border-right: 1px solid rgba(226,182,92,.2); cursor: pointer;
+}
+.timeline { list-style: none; margin: 0 0 0 7px; padding: 0 0 0 14px; border-left: 1px solid rgba(226,182,92,.35); display: flex; flex-direction: column; gap: 6px; }
+.tl-item {
+  position: relative; width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px;
+  background: transparent; border: 1px solid transparent; text-align: left; color: inherit; font: inherit;
+}
+button.tl-item { cursor: pointer; }
+button.tl-item:hover { background: rgba(226,182,92,.06); }
+button.tl-item[aria-pressed="true"] { border-color: rgba(226,182,92,.5); background: rgba(226,182,92,.08); }
+.tl-dot { position: absolute; left: -21px; top: 13px; width: 11px; height: 11px; border-radius: 50%; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--gold); cursor: pointer; font: 500 12px var(--body); text-decoration: underline; }
 
 /* Chips, tags, switches */

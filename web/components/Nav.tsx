@@ -20,8 +20,8 @@ const TABS: { name: string; href: string }[] = [
   { name: "Reflect", href: "/reflect" },
   { name: "Chart", href: "/chart" },
   { name: "Synastry", href: "/synastry" },
+  // Calendar and Forecast are one page: Week, Month, Year (Kat, 2026-12-18).
   { name: "Calendar", href: "/calendar" },
-  { name: "Forecast", href: "/forecast" },
   { name: "Guide", href: "/guide" },
 ];
 /** Journal and Settings sit at the end of the menu, after Guide (Kat, 2026-12-18). */
