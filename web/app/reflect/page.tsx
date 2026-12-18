@@ -43,21 +43,20 @@ function Body({ r }: { r: TodayReading }) {
     <main className="main">
       <WordHero word={r.word} />
 
-      {/* Quote */}
-      <figure className="card" style={{ margin: 0, textAlign: "center", gap: 10 }}>
-        <blockquote style={{ margin: 0, font: "italic 500 24px/1.3 var(--display)", color: "var(--cream)" }}>“{r.quote.text}”</blockquote>
-        <figcaption style={{ font: "500 12px var(--body)", letterSpacing: ".06em", color: "#c9b58a" }}>
-          {r.quote.author.toUpperCase()} · <cite style={{ fontStyle: "italic" }}>{r.quote.source}</cite>
-        </figcaption>
-      </figure>
-
-      {/* Contemplation */}
-      <section aria-labelledby="c-h" style={{ display: "flex", flexDirection: "column", gap: 8, textAlign: "center" }}>
-        <p id="c-h" className="label">For contemplation</p>
-        <p style={{ margin: 0, font: "italic 500 20px/1.4 var(--display)", color: "#c9b58a" }}>{r.contemplation}</p>
-      </section>
-
-      <Reflection date={`${r.date}`} word={r.word} tags={tags} keys={keys} prompt={r.contemplation} tradition={r.tradition} />
+      {/* One journal block: the quote and the contemplation sit with the writing box (Kat, 2026-12-18). */}
+      <Reflection date={`${r.date}`} word={r.word} tags={tags} keys={keys} prompt={r.contemplation} tradition={r.tradition}>
+        <figure style={{ margin: "4px 0 0", display: "flex", flexDirection: "column", gap: 8, textAlign: "center" }}>
+          <blockquote style={{ margin: 0, font: "italic 500 22px/1.3 var(--display)", color: "var(--cream)" }}>“{r.quote.text}”</blockquote>
+          <figcaption style={{ font: "500 12px var(--body)", letterSpacing: ".06em", color: "#c9b58a" }}>
+            {r.quote.author.toUpperCase()} · <cite style={{ fontStyle: "italic" }}>{r.quote.source}</cite>
+          </figcaption>
+        </figure>
+        <div aria-hidden="true" style={{ width: 48, height: 1, margin: "4px auto", background: "rgba(226,182,92,.45)" }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 6, textAlign: "center" }}>
+          <p className="label" style={{ fontSize: 10 }}>For contemplation</p>
+          <p style={{ margin: 0, font: "italic 500 19px/1.4 var(--display)", color: "#c9b58a" }}>{r.contemplation}</p>
+        </div>
+      </Reflection>
 
       {/* Practice */}
       <section className="card" aria-labelledby="ri-h">

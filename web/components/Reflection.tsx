@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { loadJournal, saveEntry } from "@/lib/journal";
 
 /** Journal box on Reflect. One entry per day, saved to your login so it shows on every device. */
-export function Reflection({ date, word, tags, keys, prompt, tradition }: {
-  date: string; word: string; tags: string[]; keys: string[]; prompt: string; tradition: string;
+export function Reflection({ date, word, tags, keys, prompt, tradition, children }: {
+  date: string; word: string; tags: string[]; keys: string[]; prompt: string; tradition: string; children?: React.ReactNode;
 }) {
   const [text, setText] = useState("");
   const [saved, setSaved] = useState(false);
@@ -39,9 +39,10 @@ export function Reflection({ date, word, tags, keys, prompt, tradition }: {
         <p id="jo-h" className="label">Your reflection</p>
         <Link href="/journal" style={{ font: "500 12px var(--body)" }}>Open journal</Link>
       </div>
+      {children}
       <label style={{ display: "flex", flexDirection: "column", gap: 6, font: "400 12px var(--body)", color: "var(--muted)" }}>
         Write what comes up. It’s saved with today’s Word and sky, and shows on every device you sign in on.
-        <textarea className="journal" rows={4} value={text} placeholder={prompt.replace(/^Sit with this:\s*/, "")}
+        <textarea className="journal" rows={4} value={text} placeholder={children ? "Begin here…" : prompt.replace(/^Sit with this:\s*/, "")}
           onChange={(e) => { setText(e.target.value); setSaved(false); }} />
       </label>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
