@@ -136,6 +136,24 @@ Docker volume, so they survive updates. `.env` stays on your computer.
 The app only listens on this computer (`127.0.0.1`). With `BV_PASSWORD` set,
 every page asks for the password once per browser.
 
+## Put it online with Google Cloud Run (phone + desktop, PC can be off)
+
+Fits Google's free allowance for one person (scales to zero when idle). Needs a
+Google Cloud account with billing turned on (a card on file) and a project.
+
+1. Open [Google Cloud Shell](https://shell.cloud.google.com) and run:
+   ```bash
+   gcloud config set project YOUR_PROJECT_ID
+   git clone https://github.com/michellereikilove-ops/beyond-the-veil.git
+   cd beyond-the-veil && bash deploy/cloudrun.sh
+   ```
+2. It asks for your Claude API key and an app password (stored in Secret
+   Manager), builds the app, keeps your data in a Cloud Storage bucket, sets a
+   $1 budget alert, and prints the app's link.
+3. On Android: open the link in Chrome, sign in, then menu > Add to Home screen.
+
+To update later: `cd beyond-the-veil && git pull && bash deploy/cloudrun.sh`.
+
 ## Journal, notifications, widgets, narrator
 
 - **Journal** (`/journal`): reflections written on Today are saved in this

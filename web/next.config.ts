@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const engine = process.env.BV_ENGINE_URL ?? "http://localhost:8000";
+const engine = process.env.BV_ENGINE_URL ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   // One self-contained server for the Docker image (see Dockerfile).
