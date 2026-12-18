@@ -17,7 +17,12 @@ export function MoonCard({ r }: { r: TodayReading }) {
     .filter((d) => d && !d.startsWith("Nakshatra"));
   return (
     <section className="card" aria-labelledby="mo-h" style={{ gap: 12, padding: "18px 18px 20px", alignItems: "center", textAlign: "center", position: "relative", overflow: "hidden" }}>
-      {/* The Moon's pull on the Self leads the card, above the Moon (Kat, 2026-12-18). */}
+      {/* Phase, then day and date, lead the card above the Moon (Kat, 2026-12-18). */}
+      <h2 id="mo-h" aria-label={`Moon today: ${m.phase} in ${m.sign}`} style={{ margin: 0, font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{m.phase}</h2>
+      <p style={{ margin: 0, font: "600 12px var(--body)", letterSpacing: ".16em", textTransform: "uppercase", color: "var(--gold)" }}>
+        {r.weekday} · {r.date_label}
+      </p>
+      {/* The Moon's pull on the Self, above the Moon (Kat, 2026-12-18). */}
       {pull && <p style={{ margin: "2px 0 6px", font: "italic 500 20px/1.35 var(--display)", color: "var(--gold-light)", textShadow: "0 0 18px rgba(226,182,92,.35)" }}>{pull}</p>}
       <div style={{ position: "relative", width: "72%", maxWidth: 260, aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {/* The Moon's sign written in the stars, drawing itself in behind the Moon. */}
@@ -26,10 +31,6 @@ export function MoonCard({ r }: { r: TodayReading }) {
         </span>
         <PhaseMoon fraction={m.illumination} waxing={m.waxing} />
       </div>
-      <p style={{ margin: "4px 0 0", font: "600 12px var(--body)", letterSpacing: ".16em", textTransform: "uppercase", color: "var(--gold)" }}>
-        {r.weekday} · {r.date_label}
-      </p>
-      <h2 id="mo-h" aria-label={`Moon today: ${m.phase} in ${m.sign}`} style={{ margin: 0, font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{m.phase}</h2>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
         <Chip label="Sign"><span aria-hidden="true" style={{ color: "#8fd6d2", marginRight: 5 }}>{glyph(SIGN_GLYPH[m.sign] ?? "")}</span>{m.sign}</Chip>
         {house && <Chip label="House"><b style={{ color: "var(--gold-light)", marginRight: 5 }}>{house.house_number}</b>{house.house.split(" ").slice(1).join(" ")}</Chip>}
