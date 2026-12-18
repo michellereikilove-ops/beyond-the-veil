@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
 import { JournalEntries } from "@/components/JournalEntries";
+import { SkyCard } from "@/components/SkyCard";
+import { markShared } from "@/lib/journal";
+import type { SkyCardData } from "@/lib/skyCard";
 import { StarStreak } from "@/components/StarStreak";
 import { Reflection } from "@/components/Reflection";
 import { WordHero } from "@/components/WordHero";
@@ -83,7 +86,38 @@ function Body({ r }: { r: TodayReading }) {
 
       {/* Practice streak, last: the last two weeks as a constellation of the days you reflected. */}
       <StarStreak today={r.date} refreshKey={refresh} />
+
+      {/* Today's sky card, folded in from its own tab (Kat, 2026-12-18). Sharing it lights today's star. */}
+      <SkySection r={r} tags={tags} keys={keys} onShared={() => setRefresh((n) => n + 1)} />
     </main>
+  );
+}
+
+function SkySection({ r, tags, keys, onShared }: { r: TodayReading; tags: string[]; keys: string[]; onShared: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [card, setCard] = useState<SkyCardData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (window.location.hash === "#sky") setOpen(true);
+  }, []);
+  useEffect(() => {
+    if (!open || card) return;
+    api<SkyCardData>(`/sky-card?${new URLSearchParams({ tradition: r.tradition, date: r.date })}`)
+      .then(setCard).catch((e) => setError(e.message));
+  }, [open, card, r.tradition, r.date]);
+  const shared = () => {
+    markShared({ date: r.date, word: r.word, tags, keys, tradition: r.tradition }).then(onShared).catch(() => undefined);
+  };
+  return (
+    <section id="sky" aria-label="Today's sky card" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 22, scrollMarginTop: 90 }}>
+      <button type="button" className="btn-save btn-save-quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6 L1.6,-1.6 6,0 1.6,1.6 0,6 -1.6,1.6 -6,0 -1.6,-1.6Z" fill="currentColor" /></svg>
+        {open ? "Close today’s sky" : "Share today’s sky"}
+      </button>
+      {open && (error ? <p className="muted" style={{ margin: 0 }}>Couldn’t draw the sky card: {error}</p>
+        : !card ? <p className="muted" style={{ margin: 0 }}>Drawing today’s sky…</p>
+        : <SkyCard d={card} onShared={shared} />)}
+    </section>
   );
 }
 

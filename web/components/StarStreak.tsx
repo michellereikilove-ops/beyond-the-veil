@@ -5,12 +5,12 @@ import { loadJournal } from "@/lib/journal";
 
 const DAYS = 14;
 
-/** The last two weeks as a small constellation: a gold star for each day you wrote,
+/** The last two weeks as a small constellation: a gold star for each day you wrote or shared the sky,
  * joined by a line when days run together (Kat, 2026-12-18). */
 export function StarStreak({ today, refreshKey = 0 }: { today: string; refreshKey?: number }) {
   const [written, setWritten] = useState<Set<string> | null>(null);
   useEffect(() => {
-    loadJournal().then((all) => setWritten(new Set(Object.values(all).filter((e) => e.text?.trim() || e.evening?.trim()).map((e) => e.date))))
+    loadJournal().then((all) => setWritten(new Set(Object.values(all).filter((e) => e.text?.trim() || e.evening?.trim() || e.shared).map((e) => e.date))))
       .catch(() => setWritten(new Set()));
   }, [refreshKey]);
   if (!written) return null;

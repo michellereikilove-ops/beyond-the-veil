@@ -314,3 +314,4 @@ button.tl-item[aria-pressed="true"] { border-color: rgba(226,182,92,.5); backgro
 .btn-save:hover:not(:disabled) { border-color: var(--gold-light); box-shadow: 0 0 26px rgba(226,182,92,.35), inset 0 0 14px rgba(226,182,92,.2); }
 .btn-save:disabled { opacity: .45; cursor: default; box-shadow: none; }
 .btn-save[data-saved] { border-color: rgba(226,182,92,.35); color: #c9b58a; box-shadow: none; background: none; }
+.btn-save-quiet { background: none; border-color: rgba(226,182,92,.4); box-shadow: none; color: var(--gold); }
