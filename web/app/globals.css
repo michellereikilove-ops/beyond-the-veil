@@ -264,3 +264,18 @@ button.tl-item[aria-pressed="true"] { border-color: rgba(226,182,92,.5); backgro
   .today-top .player-row > button { width: 84px !important; height: 84px !important; }
   .today-top .star-path { flex: none !important; width: 100%; height: 84px !important; }
 }
+
+/* Energy check-in: element-tinted choices that glow when picked. */
+.energy-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 460px; }
+.energy {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 36px; padding: 0 6px;
+  border-radius: 999px; border: 1px solid color-mix(in srgb, var(--el) 35%, transparent); background: rgba(6,11,22,.5);
+  color: var(--soft); font: 500 12px var(--body); cursor: pointer; transition: all .25s;
+}
+.energy:hover { border-color: var(--el); color: var(--cream); }
+.energy-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--el); opacity: .6; flex: none; }
+.energy[aria-pressed="true"] {
+  border-color: var(--el); color: var(--cream); background: color-mix(in srgb, var(--el) 22%, rgba(6,11,22,.6));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--el) 55%, transparent);
+}
+.energy[aria-pressed="true"] .energy-dot { opacity: 1; box-shadow: 0 0 8px var(--el); }

@@ -24,11 +24,10 @@ const TABS: { name: string; href: string }[] = [
   { name: "Calendar", href: "/calendar" },
   { name: "Guide", href: "/guide" },
 ];
-/** Journal and Settings sit at the end of the menu, after Guide (Kat, 2026-12-18). */
+/** Settings sits at the end of the menu, after Guide; the journal lives on Reflect (Kat, 2026-12-18). */
 const EXTRAS: { name: string; href: string }[] = [
   // Shareable daily sky card, its own tab so it can be removed on its own (Kat, 2026-12-18).
   { name: "Sky card", href: "/sky-card" },
-  { name: "Journal", href: "/journal" },
   { name: "Settings", href: "/settings" },
 ];
 
