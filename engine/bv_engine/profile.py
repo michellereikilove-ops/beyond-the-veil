@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 PROFILES_DIR = Path(__file__).resolve().parent.parent / "profiles"
+# Where the birth-data screen saves its override (a persistent disk when hosted).
+LOCAL_PROFILES_DIR = Path(os.environ.get("BV_PROFILE_DIR", PROFILES_DIR))
 
 
 @dataclass
@@ -44,12 +47,13 @@ class BirthData:
 
 def profile_path(slug: str) -> Path:
     """A local override (written by the app's setup screen, not committed) wins over the default."""
-    local = PROFILES_DIR / f"{slug}.local.json"
+    local = LOCAL_PROFILES_DIR / f"{slug}.local.json"
     return local if local.exists() else PROFILES_DIR / f"{slug}.json"
 
 
 def save_profile(slug: str, birth: BirthData) -> Path:
-    path = PROFILES_DIR / f"{slug}.local.json"
+    LOCAL_PROFILES_DIR.mkdir(parents=True, exist_ok=True)
+    path = LOCAL_PROFILES_DIR / f"{slug}.local.json"
     data = {k: v for k, v in asdict(birth).items()}
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     return path
