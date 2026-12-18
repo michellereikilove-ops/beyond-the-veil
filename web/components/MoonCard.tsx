@@ -29,16 +29,12 @@ export function MoonCard({ r }: { r: TodayReading }) {
         </div>
       </div>
 
-      {/* Light and shadow */}
+      {/* Light and shadow (numbers only; Kat removed the bar) */}
       <div>
         <div style={{ display: "flex", justifyContent: "space-between", font: "600 11px var(--body)", letterSpacing: ".1em", textTransform: "uppercase" }}>
           <span style={{ color: "#f3e3b8" }}>Light {light}%</span>
           <span style={{ color: "var(--muted)" }}>{m.waxing ? "Light growing ↑" : "Shadow growing ↓"}</span>
           <span style={{ color: "#8fa3c4" }}>Shadow {100 - light}%</span>
-        </div>
-        <div aria-hidden="true" style={{ marginTop: 6, height: 8, borderRadius: 4, overflow: "hidden", display: "flex", background: "#16263a",
-          border: "1px solid rgba(243,227,184,.25)" }}>
-          <div style={{ width: `${light}%`, background: "linear-gradient(90deg, #f3e3b8, #e2b65c)", boxShadow: "0 0 10px rgba(243,227,184,.6)" }} />
         </div>
       </div>
 
