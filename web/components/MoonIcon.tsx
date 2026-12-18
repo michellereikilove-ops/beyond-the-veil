@@ -1,7 +1,10 @@
+import { CONSTELLATIONS } from "@/lib/constellations";
+
 /** The Moon drawn at its real phase (lit fraction, waxing or waning).
- * With `magic`, a faint orbit turns slowly around it carrying a small star,
- * and a few four-point sparkles twinkle nearby (Today's Moon card). */
-export function MoonIcon({ fraction, waxing, size = 56, magic = false }: { fraction: number; waxing: boolean; size?: number; magic?: boolean }) {
+ * `magic` gives it a brighter glow (Today's Moon card). */
+export function MoonIcon({ fraction, waxing, size = 56, magic = false }: {
+  fraction: number; waxing: boolean; size?: number; magic?: boolean;
+}) {
   const r = 26;
   const k = 1 - 2 * fraction; // terminator ellipse x-radius factor
   const rx = Math.abs(k) * r;
@@ -23,20 +26,27 @@ export function MoonIcon({ fraction, waxing, size = 56, magic = false }: { fract
       </svg>
     );
   }
-  // Same Moon, drawn inside a larger canvas so the orbit and sparkles have room.
-  const star = (x: number, y: number, s: number) =>
-    `M${x} ${y - s}L${x + s * 0.22} ${y - s * 0.22}L${x + s} ${y}L${x + s * 0.22} ${y + s * 0.22}L${x} ${y + s}L${x - s * 0.22} ${y + s * 0.22}L${x - s} ${y}L${x - s * 0.22} ${y - s * 0.22}z`;
   return (
-    <svg aria-hidden="true" width={size * 1.5} height={size * 1.5} viewBox="-15 -15 90 90" style={{ flex: "none", margin: -size * 0.25, overflow: "visible" }}>
-      <g style={{ filter: "drop-shadow(0 0 10px rgba(243,227,184,.45))" }}>{moon}</g>
-      <g className="moon-orbit">
-        <circle cx="30" cy="30" r="38" fill="none" stroke="rgba(226,182,92,.35)" strokeWidth=".6" strokeDasharray="1 3.5" />
-        <path d={star(30, -8, 3.2)} fill="#f3d48f" style={{ filter: "drop-shadow(0 0 3px #f3d48f)" }} />
-      </g>
-      <path className="sparkle" d={star(62, 6, 2.6)} fill="#f3e3b8" style={{ animationDelay: "0s" }} />
-      <path className="sparkle" d={star(-4, 52, 2)} fill="#8fd6d2" style={{ animationDelay: "1.6s" }} />
-      <path className="sparkle" d={star(66, 58, 1.6)} fill="#f3d48f" style={{ animationDelay: "3.1s" }} />
-      <path className="sparkle" d={star(-6, 2, 1.4)} fill="#f3e3b8" style={{ animationDelay: "4.4s" }} />
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 60 60" style={{ flex: "none", filter: "drop-shadow(0 0 12px rgba(243,227,184,.5))" }}>
+      {moon}
+    </svg>
+  );
+}
+
+/** The constellation of a zodiac sign, drawing itself in line by line, stars twinkling. */
+export function Constellation({ sign, width = 140 }: { sign: string; width?: number }) {
+  const c = CONSTELLATIONS[sign];
+  if (!c) return null;
+  return (
+    <svg aria-hidden="true" width={width} height={width} viewBox="-6 -6 112 112" style={{ overflow: "visible" }}>
+      {c.lines.map(([i, j], n) => (
+        <line key={n} className="const-line" x1={c.stars[i][0]} y1={c.stars[i][1]} x2={c.stars[j][0]} y2={c.stars[j][1]}
+          stroke="#8fd6d2" strokeWidth=".8" strokeLinecap="round" pathLength={1} style={{ animationDelay: `${0.4 + n * 0.5}s` }} />
+      ))}
+      {c.stars.map(([x, y, r], n) => (
+        <circle key={n} className="const-star" cx={x} cy={y} r={r * 0.8} fill="#e9f6f5"
+          style={{ animationDelay: `${(n * 1.3) % 5}s`, filter: "drop-shadow(0 0 3px #8fd6d2)" }} />
+      ))}
     </svg>
   );
 }

@@ -1,4 +1,4 @@
-import { MoonIcon } from "@/components/MoonIcon";
+import { Constellation, MoonIcon } from "@/components/MoonIcon";
 import { PHASE_MEANING } from "@/lib/moonPhase";
 import type { TodayReading } from "@/lib/types";
 
@@ -12,8 +12,12 @@ export function MoonCard({ r }: { r: TodayReading }) {
   const timing = [m.detail[0]?.split(" · ").slice(2).join(" · "), ...m.detail.slice(1)]
     .filter((d) => d && !d.startsWith("Nakshatra"));
   return (
-    <section className="card" aria-labelledby="mo-h" style={{ gap: 14, padding: "18px 18px 16px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+    <section className="card" aria-labelledby="mo-h" style={{ gap: 14, padding: "18px 18px 16px", position: "relative", overflow: "hidden" }}>
+      {/* The Moon's sign written in the stars, drawing itself in behind the header. */}
+      <span title={`${m.sign} constellation`} style={{ position: "absolute", top: 8, right: 10, opacity: 0.6, pointerEvents: "none" }}>
+        <Constellation sign={m.sign} width={120} />
+      </span>
+      <div style={{ display: "flex", alignItems: "center", gap: 16, position: "relative" }}>
         <MoonIcon fraction={m.illumination} waxing={m.waxing} size={64} magic />
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <p id="mo-h" className="label">Moon today{meaning && <> · {meaning.keyword}</>}</p>

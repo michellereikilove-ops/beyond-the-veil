@@ -95,14 +95,11 @@ a:hover { color: var(--gold-light); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 3s linear infinite; }
 
-/* Today's Moon: a star on a faint orbit turns once a minute; sparkles twinkle in turn. */
-@keyframes moon-orbit { to { transform: rotate(360deg); } }
-.moon-orbit { animation: moon-orbit 60s linear infinite; transform-origin: 30px 30px; transform-box: view-box; }
-@keyframes sparkle {
-  0%, 70%, 100% { opacity: 0; transform: scale(.4); }
-  80% { opacity: 1; transform: scale(1); }
-}
-.sparkle { animation: sparkle 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; opacity: 0; }
+/* Today's Moon: its sign's constellation draws in line by line, then the stars twinkle. */
+.const-line { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .55; animation: const-draw 2.4s ease-out forwards; }
+@keyframes const-draw { to { stroke-dashoffset: 0; } }
+.const-star { animation: const-twinkle 5s ease-in-out infinite; opacity: .5; }
+@keyframes const-twinkle { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -220,3 +217,4 @@ textarea.journal {
 .welcome-spin { transform-origin: 150px 150px; animation: spin 120s linear infinite; }
 .welcome-wheel { filter: drop-shadow(0 0 18px rgba(226,182,92,.25)); }
 @media (prefers-reduced-motion: reduce) { .welcome-spin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .const-line { stroke-dashoffset: 0; } .const-star { opacity: .8; } }
