@@ -7,7 +7,7 @@ const ICONS: Record<string, React.ReactNode> = {
   Today: <><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></>,
   Chart: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><path d="M12 3v18M3 12h18" /></>,
   Synastry: <><circle cx="9" cy="12" r="6" /><circle cx="15" cy="12" r="6" /></>,
-  Calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  Calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2" /></>,
   Forecast: <><path d="M3 17l5-5 4 4 8-8" /><path d="M15 8h5v5" /></>,
   Guide: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5M8 7h7" /></>,
 };
@@ -15,8 +15,8 @@ const TABS: { name: string; href?: string }[] = [
   { name: "Today", href: "/" },
   { name: "Chart", href: "/chart" },
   { name: "Synastry", href: "/synastry" },
-  { name: "Calendar" },
-  { name: "Forecast" },
+  { name: "Calendar", href: "/calendar" },
+  { name: "Forecast", href: "/forecast" },
   { name: "Guide" },
 ];
 

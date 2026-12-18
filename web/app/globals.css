@@ -165,3 +165,21 @@ textarea.journal {
   .main { padding: 12px 40px 48px; }
 }
 @media (min-width: 1024px) { .mobile-logo { display: none; } }
+
+/* Calendar and Forecast */
+.round-btn {
+  width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid rgba(226,182,92,.35);
+  background: transparent; color: var(--gold); cursor: pointer; font: 18px var(--body);
+}
+.round-btn:hover { border-color: var(--gold); }
+.kind { font: 600 10px var(--body); letter-spacing: .1em; text-transform: uppercase; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 400 12px var(--body); color: #b8c3cd; }
+.ev-title { font: 600 14px/1.35 var(--body); color: var(--cream); }
+.ev-tip { font: 400 13px/1.45 var(--body); color: #b8c3cd; }
+.day-cell {
+  min-height: 48px; padding: 6px 0 4px; border-radius: 12px; border: 1px solid transparent; background: transparent;
+  color: var(--cream); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font: 600 14px var(--body);
+}
+.day-cell[data-today="true"] { border-color: var(--gold); background: rgba(226,182,92,.16); }
+.day-cell[aria-pressed="true"] { background: var(--gold); color: #0a1424; border-color: var(--gold); }
+.link-btn { background: none; border: 0; padding: 0; color: var(--gold); cursor: pointer; font: 500 12px var(--body); text-decoration: underline; }

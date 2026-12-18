@@ -152,3 +152,73 @@ export interface SynastryReading {
   mine: NatalChart;
   theirs: { planets: Planet[]; ascendant: { lon: number; sign: string; dms: string }; time_unknown?: boolean };
 }
+
+export type EventKind = "Station" | "Lunation" | "Tension" | "Flow" | "Ingress" | "Void Moon";
+
+export interface SkyEvent {
+  id: string;
+  kind: EventKind;
+  color: string;
+  title: string;
+  tip: string;
+  weight: number;
+  utc: string;
+  local: string;
+  date: string;
+  time: string;
+  end_date?: string;
+  end_time?: string;
+  house?: number;
+  house_label?: string;
+  eclipse?: "solar" | "lunar";
+}
+
+export interface CalendarDay { date: string; dow: string; n: number; events: SkyEvent[] }
+
+export interface RetroBand {
+  body: string; name: string; sign: string; start: string | null; end: string | null;
+  left: number; width: number; tip: string;
+}
+
+interface CalendarBase {
+  tradition: Tradition;
+  title: string;
+  today: string;
+  days: CalendarDay[];
+  legend: { kind: EventKind; color: string }[];
+}
+
+export interface CalendarWeek extends CalendarBase {
+  view: "week";
+  start: string;
+  end: string;
+  is_current: boolean;
+  plan: { label: string; text: string; color: string }[];
+  prev: string;
+  next: string;
+}
+
+export interface CalendarMonth extends CalendarBase {
+  view: "month";
+  month: string;
+  first_weekday: number;
+  bands: RetroBand[];
+  mercury_note: string | null;
+  prev: string;
+  next: string;
+}
+
+export interface ForecastItem {
+  date: string; iso: string | null; title: string; note: string; kind: string; color: string; pos?: number;
+}
+
+export interface ForecastMonth {
+  view: "month"; tradition: Tradition; month: string; title: string; word: string; summary: string;
+  writer: "claude" | "template"; items: ForecastItem[]; prev: string; next: string;
+}
+
+export interface ForecastYear {
+  view: "year"; tradition: Tradition; start: string; end: string; title: string; word: string; summary: string;
+  writer: "claude" | "template"; items: ForecastItem[]; axis: string[]; return_ascendant: string;
+  year: number; prev: number; next: number;
+}
