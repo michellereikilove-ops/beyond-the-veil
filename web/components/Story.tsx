@@ -4,13 +4,17 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getNarrator, narrate } from "@/lib/narrator";
 
-export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather" }: { text: string; title?: string; listenText?: string }) {
+export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro }: {
+  text: string; title?: string; listenText?: string; intro?: string;
+}) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [supported, setSupported] = useState(true);
   const [narrator, setNarrator] = useState("Selene");
   const utter = useRef<SpeechSynthesisUtterance | null>(null);
-  const minutes = Math.max(1, Math.round(text.split(/\s+/).length / 130));
+  // Listening reads the summary first, then the story, as one piece.
+  const spoken = intro ? `${intro}\n\n${text}` : text;
+  const minutes = Math.max(1, Math.round(spoken.split(/\s+/).length / 130));
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "speechSynthesis" in window);
@@ -25,7 +29,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setPlaying(false);
     setProgress(0);
-  }, [text]);
+  }, [spoken]);
 
   function toggle() {
     const synth = window.speechSynthesis;
@@ -40,8 +44,8 @@ export function Story({ text, title = "The story of today", listenText = "Listen
       return;
     }
     synth.cancel();
-    const u = narrate(text);
-    u.onboundary = (e) => setProgress(Math.min(1, e.charIndex / text.length));
+    const u = narrate(spoken);
+    u.onboundary = (e) => setProgress(Math.min(1, e.charIndex / spoken.length));
     u.onend = () => {
       setPlaying(false);
       setProgress(0);
@@ -58,6 +62,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
         <p id="s-h" className="label">{title}</p>
         <span className="muted" style={{ font: "500 12px var(--body)" }}>{minutes} min listen</span>
       </div>
+      {intro && <p style={{ margin: 0, font: "500 16px/1.65 var(--body)", color: "var(--cream)" }}>{intro}</p>}
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <button type="button" onClick={toggle} disabled={!supported}
           aria-label={playing ? "Pause the story" : "Listen to the story"}
@@ -80,6 +85,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           <span className="muted" style={{ font: "400 12px var(--body)" }}>Read by {narrator} · <Link href="/settings#narrator">change voice</Link></span>
         </div>
       </div>
+      {intro && <p className="label" style={{ marginTop: 4 }}>The story of today</p>}
       <p style={{ margin: 0, font: "400 15px/1.7 var(--body)", whiteSpace: "pre-line" }}>{text}</p>
     </section>
   );

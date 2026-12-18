@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
-import { Reflection } from "@/components/Reflection";
+import { WordHero } from "@/components/WordHero";
+import { TodayActions } from "@/components/TodayActions";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
 import { MoonIcon } from "@/components/MoonIcon";
 import { Story } from "@/components/Story";
@@ -24,6 +24,7 @@ export default function TodayPage() {
   const [reading, setReading] = useState<TodayReading | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
+  const [openAspects, setOpenAspects] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,37 +48,19 @@ export default function TodayPage() {
   return (
     <Shell kicker={r?.weekday ?? "\u00a0"} title={r?.date_label ?? "Today"} tradition={tradition} onTradition={setTradition}
       shoot={r ? `${r.date}-${r.tradition}` : undefined} actions={<TodayActions />}>
-      {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} />}
+      {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} openAspects={openAspects} setOpenAspects={setOpenAspects} />}
     </Shell>
   );
 }
 
-function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen: (v: boolean) => void }) {
+function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
+  r: TodayReading; open: boolean; setOpen: (v: boolean) => void; openAspects: boolean; setOpenAspects: (v: boolean) => void;
+}) {
   const vedic = r.tradition === "vedic";
-  const { tags, keys } = journalTags(r);
   return (
     <main className="main">
-      {/* Word */}
-      <section aria-labelledby="w-h" style={{ position: "relative", isolation: "isolate", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 10, padding: "70px 0 64px" }}>
-        <svg aria-hidden="true" viewBox="0 0 300 300" style={{ position: "absolute", left: "50%", top: "50%", width: 280, height: 280, transform: "translate(-50%, -50%)", zIndex: -1, opacity: 0.5 }}>
-          <g fill="none" stroke="#e2b65c">
-            <circle cx="150" cy="150" r="140" strokeWidth=".6" /><circle cx="150" cy="150" r="118" strokeWidth=".5" strokeDasharray="1,4" />
-            <circle cx="150" cy="150" r="92" strokeWidth=".6" /><polygon points="150,10 271,220 29,220" strokeWidth=".5" />
-            <polygon points="150,290 29,80 271,80" strokeWidth=".5" /><circle cx="150" cy="150" r="46" strokeWidth=".5" />
-          </g>
-        </svg>
-        <p id="w-h" className="label">Your word</p>
-        <p className="reveal" key={r.word} style={{ margin: 0, font: "600 64px/1 var(--display)", letterSpacing: ".06em", color: "var(--gold-light)", textShadow: "0 0 24px rgba(226,182,92,.45)", overflowWrap: "anywhere" }}>{r.word}</p>
-        <svg width="140" height="12" viewBox="0 0 140 12" aria-hidden="true"><path d="M0 6h60M80 6h60" stroke="#e2b65c" strokeWidth="1" /><path d="M70 1l5 5-5 5-5-5z" fill="none" stroke="#e2b65c" /></svg>
-      </section>
+      <WordHero word={r.word} />
 
-      {/* Quote */}
-      <figure className="card" style={{ margin: 0, textAlign: "center", gap: 10 }}>
-        <blockquote style={{ margin: 0, font: "italic 500 24px/1.3 var(--display)", color: "var(--cream)" }}>“{r.quote.text}”</blockquote>
-        <figcaption style={{ font: "500 12px var(--body)", letterSpacing: ".06em", color: "#c9b58a" }}>
-          {r.quote.author.toUpperCase()} · <cite style={{ fontStyle: "italic" }}>{r.quote.source}</cite>
-        </figcaption>
-      </figure>
 
       {/* Moon */}
       <section className="card" aria-labelledby="mo-h" style={{ flexDirection: "row", alignItems: "center", gap: 16, padding: "16px 18px" }}>
@@ -91,14 +74,8 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
         </div>
       </section>
 
-      {/* Today's energy */}
-      <section aria-labelledby="t-h" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <p id="t-h" className="label">Today’s energy</p>
-        <p style={{ margin: 0, font: "400 15px/1.65 var(--body)" }}>{r.todays}</p>
-        <p style={{ margin: 0, font: "italic 500 18px/1.4 var(--display)", color: "#c9b58a" }}>{r.contemplation}</p>
-      </section>
-
-      <Reflection date={`${r.date}`} word={r.word} tags={tags} keys={keys} prompt={r.contemplation} tradition={r.tradition} />
+      {/* Today's energy + the story of today */}
+      <Story text={r.story} title="Today’s energy" listenText="Listen to today’s astrology weather" intro={r.todays} />
 
       {/* Sky over your chart */}
       <section className="card" aria-labelledby="sky-h">
@@ -135,28 +112,8 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
         )}
       </section>
 
-      <Story text={r.story} />
-
-      {/* Practice */}
-      <section className="card" aria-labelledby="ri-h">
-        <p id="ri-h" className="label">Today’s practice</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
-          <Tile label="Crystal" title={r.practice.crystal} why={r.practice.crystal_why} />
-          <Tile label="Color" title={r.practice.color} why={r.practice.color_why} swatch={r.practice.color_hex} />
-        </div>
-        <Small label={r.practice.breath_title} text={r.practice.breath} />
-        <Small label="Small act" text={r.practice.small_act} />
-      </section>
-
       {/* Transits in detail */}
-      <section aria-labelledby="tr-h" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="card"
-          style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, padding: "0 18px", color: "var(--cream)", cursor: "pointer", textAlign: "left" }}>
-          <span id="tr-h" style={{ font: "600 15px var(--body)" }}>Transits in detail</span>
-          <span style={{ font: "500 13px var(--body)", color: "var(--gold)" }}>{open ? "Hide" : "Show"}</span>
-        </button>
-        {open && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+      <Fold id="tr-h" title="Transits in detail" open={open} setOpen={setOpen}>
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               <p className="label" style={{ marginBottom: 8 }}>Planets through your houses · {vedic ? "Vedic, whole sign" : "Western, Placidus"}</p>
               {r.transits.map((t) => (
@@ -170,8 +127,12 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
                 </div>
               ))}
             </div>
+      </Fold>
+
+      {/* Key aspects */}
+      <Fold id="ka-h" title="Key aspects" open={openAspects} setOpen={setOpenAspects}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <p className="label">Key aspects and how long they last</p>
+              <p className="label">How long each one lasts</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14, font: "400 12px var(--body)", color: "var(--muted)" }}>
                 <span><span style={{ color: "#6cc4c0" }}>●</span> Flow</span><span><span style={{ color: "#e2b65c" }}>●</span> Fusion</span><span><span style={{ color: "#e08a5c" }}>●</span> Tension</span>
               </div>
@@ -194,9 +155,7 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
                 </article>
               ))}
             </div>
-          </div>
-        )}
-      </section>
+      </Fold>
 
       <p className="muted" style={{ margin: 0, font: "400 11px/1.5 var(--body)", textAlign: "center" }}>
         Calculated with Swiss Ephemeris · {r.natal.zodiac}, {r.natal.house_system} houses · times in {r.display_tz.replace("_", " ")}
@@ -223,56 +182,19 @@ function aspectLines(r: TodayReading): WheelLine[] {
 }
 
 
-function Tile({ label, title, why, swatch }: { label: string; title: string; why: string; swatch?: string }) {
+
+
+function Fold({ id, title, open, setOpen, children }: {
+  id: string; title: string; open: boolean; setOpen: (v: boolean) => void; children: React.ReactNode;
+}) {
   return (
-    <div style={{ padding: 12, borderRadius: 14, background: "rgba(6,11,22,.55)", border: "1px solid rgba(226,182,92,.2)" }}>
-      <div style={{ font: "600 10px var(--body)", letterSpacing: ".12em", textTransform: "uppercase", color: "var(--muted)" }}>{label}</div>
-      <div style={{ marginTop: 4, display: "flex", alignItems: "center", gap: 8, font: "600 15px var(--body)", color: "var(--cream)" }}>
-        {swatch && <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: "50%", background: swatch, boxShadow: `0 0 8px ${swatch}` }} />}
-        {title}
-      </div>
-      <div style={{ font: "400 12px/1.4 var(--body)", color: "var(--soft)" }}>{why}</div>
-    </div>
-  );
-}
-
-function Small({ label, text }: { label: string; text: string }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <div style={{ font: "600 10px var(--body)", letterSpacing: ".12em", textTransform: "uppercase", color: "var(--muted)" }}>{label}</div>
-      <p style={{ margin: 0, font: "400 14px/1.6 var(--body)" }}>{text}</p>
-    </div>
-  );
-}
-
-/** Moon disc lit by phase: fraction lit, right side when waxing. */
-const PLANET_KEYS = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
-
-/** Short sky tags and filter keys saved with a journal entry. */
-function journalTags(r: TodayReading): { tags: string[]; keys: string[] } {
-  const top = r.aspects.filter((a) => a.type !== "sky").slice(0, 2);
-  const tags = top.map((a) => a.title.replace("your natal ", "").replace("your ", ""));
-  const keys = new Set<string>();
-  for (const a of top) for (const p of PLANET_KEYS) if (a.title.toLowerCase().includes(p)) keys.add(p);
-  if (/new moon/i.test(r.moon.phase)) { tags.push("New Moon"); keys.add("newmoon"); }
-  if (/full moon/i.test(r.moon.phase)) { tags.push("Full Moon"); keys.add("fullmoon"); }
-  const retro = r.transits.filter((t) => t.retrograde && ["mercury", "venus", "mars"].includes(t.key));
-  if (retro.length) { tags.push(`${retro[0].name} ℞`); keys.add("retro"); }
-  return { tags, keys: [...keys] };
-}
-
-function TodayActions() {
-  return (
-    <>
-      <Link href="/journal" className="icon-btn" aria-label="Journal">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M9 8h6M9 12h6" /></svg>
-      </Link>
-      <Link href="/settings" className="icon-btn" aria-label="Settings" title="Settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-        </svg>
-      </Link>
-    </>
+    <section aria-labelledby={id} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="card"
+        style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, padding: "0 18px", color: "var(--cream)", cursor: "pointer", textAlign: "left" }}>
+        <span id={id} style={{ font: "600 15px var(--body)" }}>{title}</span>
+        <span style={{ font: "500 13px var(--body)", color: "var(--gold)" }}>{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && children}
+    </section>
   );
 }
