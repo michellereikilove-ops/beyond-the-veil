@@ -20,8 +20,8 @@ const PATH_D = STOPS.map((p, i) => {
   return `C${mx.toFixed(1)},${q.y.toFixed(1)} ${mx.toFixed(1)},${p.y.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`;
 }).join(" ");
 
-export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false, lead, heading }: {
-  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean; lead?: React.ReactNode; heading?: string;
+export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false, lead, heading, label }: {
+  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean; lead?: React.ReactNode; heading?: string; label?: string;
 }) {
   // On Today the written story stays folded away until asked for (Kat, 2026-12-18).
   const [showText, setShowText] = useState(!collapsible);
@@ -75,7 +75,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
   }
 
   return (
-    <section className="card story-card" {...(title ? { "aria-labelledby": "s-h" } : { "aria-label": "The story of today" })}>
+    <section className="card story-card" {...(title ? { "aria-labelledby": "s-h" } : { "aria-label": label ?? "The story of today" })}>
       {title && (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <p id="s-h" className="label">{title}</p>

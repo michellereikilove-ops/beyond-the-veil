@@ -113,7 +113,7 @@ export default function SettingsPage() {
             <button key={n.id} type="button" aria-pressed={narrator === n.id} onClick={() => { setN(n.id); setNarrator(n.id); preview(n); }}
               style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 56, padding: "0 14px", borderRadius: 14, cursor: "pointer", textAlign: "left", color: "var(--cream)",
                 border: `1px solid ${narrator === n.id ? "var(--gold)" : "rgba(226,182,92,.3)"}`, background: narrator === n.id ? "rgba(226,182,92,.14)" : "rgba(6,11,22,.6)" }}>
-              <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: "50%", background: "var(--gold)", color: "#0a1424", display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: "50%", flex: "none", border: "1.5px solid #e2b65c", color: "#f3d48f", background: "radial-gradient(circle, rgba(226,182,92,.22) 0%, rgba(226,182,92,.06) 60%, rgba(6,11,22,.4) 100%)", boxShadow: "0 0 10px rgba(226,182,92,.3), inset 0 0 8px rgba(226,182,92,.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z" /></svg>
               </span>
               <span style={{ display: "flex", flexDirection: "column" }}>

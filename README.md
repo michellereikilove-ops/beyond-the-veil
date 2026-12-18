@@ -22,7 +22,7 @@ Built so far:
 
 ```
 engine/   Python chart engine (Swiss Ephemeris via pyswisseph) + FastAPI + daily reading writer
-web/      Next.js app (Today, Chart, Synastry, Calendar + Forecast, Guide)
+web/      Next.js app (Today, Reflect, Chart with Synastry at the bottom, Calendar, Guide)
 ```
 
 ## Run it

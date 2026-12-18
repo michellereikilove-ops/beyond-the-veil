@@ -18,7 +18,7 @@ const TABS: { name: string; href: string }[] = [
   { name: "Today", href: "/" },
   { name: "Reflect", href: "/reflect" },
   { name: "Chart", href: "/chart" },
-  { name: "Synastry", href: "/synastry" },
+  // Synastry lives at the bottom of Chart now (Kat, 2026-12-18): a smaller menu.
   // Calendar and Forecast are one page: Week, Month, Year (Kat, 2026-12-18).
   { name: "Calendar", href: "/calendar" },
   { name: "Guide", href: "/guide" },

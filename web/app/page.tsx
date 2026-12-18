@@ -6,6 +6,8 @@ import { EngineError, Loading, Shell, TraditionToggle } from "@/components/Shell
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
 import { MoonCard } from "@/components/MoonCard";
 import { Story } from "@/components/Story";
+import { ChartKey } from "@/components/ChartKey";
+import { Fold } from "@/components/Fold";
 import { glyph, SIGN_GLYPH } from "@/lib/glyph";
 import { api, fmtMonth } from "@/lib/api";
 import type { TodayReading, Tradition } from "@/lib/types";
@@ -82,7 +84,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects, tradition, set
             lines={aspectLines(r)}
             label={`Your natal chart with today's planets around it. Ascendant ${r.natal.ascendant.dms}.`} />
         )}
-        <ChartKey vedic={vedic} />
+        <ChartKey vedic={vedic} outer={{ label: "Today’s planets", color: "#8fd6d2", colorName: "teal" }} />
         {vedic && r.natal.dasha && (
           <p style={{ margin: 0, font: "400 13px/1.5 var(--body)", color: "var(--soft)" }}>
             {r.natal.lagna} Lagna · Moon in {r.natal.moon_sign} ({r.natal.moon_nakshatra?.name}) · {r.natal.dasha.mahadasha} Mahadasha
@@ -184,41 +186,6 @@ function HouseGrid({ transits }: { transits: TodayReading["transits"] }) {
   );
 }
 
-/** Key under the chart: which ring is which, then what each aspect color means
- * (same names and colors as the Key aspects list: Fusion, Tension, Flow). */
-function ChartKey({ vedic }: { vedic: boolean }) {
-  const dot = (col: string) => (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="rgba(7,13,26,.9)" stroke={col} strokeOpacity=".6" /><circle cx="9" cy="9" r="3" fill={col} /></svg>
-  );
-  const line = (col: string) => (
-    <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><line x1="3" y1="9" x2="23" y2="9" stroke={col} strokeWidth="2.4" strokeLinecap="round" /><circle cx="3" cy="9" r="2" fill={col} /><circle cx="23" cy="9" r="2" fill={col} /></svg>
-  );
-  const row = (icon: React.ReactNode, title: string, sub: string) => (
-    <div style={{ display: "grid", gridTemplateColumns: "28px minmax(0, 1fr)", alignItems: "center", gap: 8 }}>
-      <span style={{ display: "flex", justifyContent: "center" }}>{icon}</span>
-      <span style={{ font: "600 13px/1.3 var(--body)", color: "var(--cream)" }}>{title} <span style={{ fontWeight: 400, color: "var(--muted)" }}>{sub}</span></span>
-    </div>
-  );
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: vedic ? "1fr" : "repeat(auto-fit, minmax(150px, 1fr))", gap: "10px 18px",
-      paddingTop: 12, borderTop: "1px solid rgba(226,182,92,.18)" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <p className="label" style={{ fontSize: 10 }}>Planets</p>
-        {row(dot("#f3e3b8"), "Your natal planets", vedic ? "· cream" : "· inner ring")}
-        {row(dot("#8fd6d2"), "Today’s planets", vedic ? "· teal" : "· outer ring")}
-      </div>
-      {!vedic && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <p className="label" style={{ fontSize: 10 }}>Aspect lines</p>
-          {row(line("#e2b65c"), "Fusion", "· conjunction")}
-          {row(line("#e08a5c"), "Tension", "· square, opposition")}
-          {row(line("#6cc4c0"), "Flow", "· sextile, trine")}
-        </div>
-      )}
-    </div>
-  );
-}
-
 /** House as a small gold ring with the number (like the chart wheel), name beneath. */
 function HouseBadge({ label }: { label: string }) {
   const [num, ...rest] = label.split(" ");
@@ -232,22 +199,5 @@ function HouseBadge({ label }: { label: string }) {
         {name.map((n, i) => <span key={i} style={{ display: "block", opacity: i === 0 && name.length > 1 ? 0.75 : 1 }}>{n}</span>)}
       </span>
     </span>
-  );
-}
-
-function Fold({ id, title, open, setOpen, children }: {
-  id: string; title: string; open: boolean; setOpen: (v: boolean) => void; children: React.ReactNode;
-}) {
-  return (
-    <section aria-labelledby={id} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="card"
-        style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, padding: "0 18px", color: "var(--cream)", cursor: "pointer", textAlign: "left" }}>
-        {/* Gold all-caps title, same style as the chart key's PLANETS / ASPECT LINES (Kat, 2026-12-18). */}
-        <span id={id} className="label" style={{ fontSize: 13 }}>{title}</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="2" aria-hidden="true"
-          style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .2s" }}><path d="M6 9l6 6 6-6" /></svg>
-      </button>
-      {open && children}
-    </section>
   );
 }

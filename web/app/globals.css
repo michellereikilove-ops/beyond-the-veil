@@ -131,11 +131,37 @@ a:hover { color: var(--gold-light); }
 }
 .toggle button[aria-pressed="true"] { background: var(--gold); color: #0a1424; }
 
+/* Main action button, in the halo style of Today's play button and Reflect's save (Kat, 2026-12-18):
+   a thin gold ring with a soft inner glow, gold caps, never a solid gold slab. */
 .btn-gold {
-  min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--gold);
-  color: #0a1424; cursor: pointer; font: 600 14px var(--body); white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 44px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(243,212,143,.7); cursor: pointer;
+  background: radial-gradient(120% 140% at 50% 0%, rgba(226,182,92,.22), rgba(226,182,92,.04) 70%);
+  color: var(--gold-light); font: 600 12px var(--body); letter-spacing: .18em; text-transform: uppercase; white-space: nowrap;
+  box-shadow: 0 0 18px rgba(226,182,92,.18), inset 0 0 12px rgba(226,182,92,.12); transition: all .3s;
 }
-.btn-gold:hover { background: var(--gold-light); }
+.btn-gold:hover:not(:disabled) { border-color: var(--gold-light); color: var(--gold-light); box-shadow: 0 0 26px rgba(226,182,92,.35), inset 0 0 14px rgba(226,182,92,.2); }
+.btn-gold:disabled { opacity: .45; cursor: default; box-shadow: none; }
+
+/* Quiet outline pill with a glowing dot, for on/off choices like "Show today's sky". */
+.pill {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--pill) 45%, transparent); background: rgba(6,11,22,.5);
+  color: var(--soft); font: 500 12px var(--body); letter-spacing: .06em; transition: all .25s;
+}
+.pill:hover { border-color: var(--pill); color: var(--cream); }
+.pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pill); opacity: .55; }
+.pill[aria-pressed="true"] { border-color: var(--pill); color: var(--cream); background: color-mix(in srgb, var(--pill) 16%, rgba(6,11,22,.6)); box-shadow: 0 0 14px color-mix(in srgb, var(--pill) 40%, transparent); }
+.pill[aria-pressed="true"] .pill-dot { opacity: 1; box-shadow: 0 0 8px var(--pill); }
+
+/* People in Synastry: rose outline chips that glow when chosen. */
+.person-chip {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(234,167,189,.4); background: rgba(6,11,22,.5); color: var(--cream); font: 500 13px var(--body); transition: all .25s;
+}
+.person-chip:hover { border-color: #eaa7bd; }
+.person-chip[aria-pressed="true"] { border-color: #eaa7bd; background: rgba(234,167,189,.16); box-shadow: 0 0 14px rgba(234,167,189,.4); }
+.person-rel { color: var(--muted); }
 
 textarea.journal {
   width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(226,182,92,.35);
