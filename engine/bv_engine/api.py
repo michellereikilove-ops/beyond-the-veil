@@ -13,6 +13,9 @@ from pydantic import BaseModel, Field, field_validator
 
 from . import ephemeris as E
 from .chart import natal_chart
+from .events import dt_of
+from .forecast import month_forecast, personal_year, year_forecast
+from .planner import month_view, week_view
 from .people import RELATIONSHIPS, birth_of, delete_person, get_person, list_people, save_person
 from .places import search_places
 from .profile import BirthData, load_profile
@@ -71,6 +74,80 @@ def get_chart(profile: str = "kat", tradition: str = Tradition, overlay: bool = 
         out["sky"] = [{k: p[k] for k in ("key", "g", "name", "lon", "pos", "house", "house_number", "retrograde")} for p in day["planets"]]
         out["sky_date"] = day["local_date"]
     return out
+
+
+# --- calendar and forecast ----------------------------------------------------
+
+def _today_local(birth) -> date_cls:
+    return datetime.now(display_zone(birth)).date()
+
+
+def _month_arg(month: str | None, birth) -> tuple[int, int]:
+    if month is None:
+        t = _today_local(birth)
+        return t.year, t.month
+    y, m = (int(x) for x in month.split("-"))
+    if not (1801 <= y <= 2398 and 1 <= m <= 12):
+        raise HTTPException(422, "month out of range")
+    return y, m
+
+
+@app.get("/api/calendar")
+def get_calendar(
+    profile: str = "kat",
+    tradition: str = Tradition,
+    view: str = Query("week", pattern="^(week|month)$"),
+    date: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
+    month: str | None = Query(None, pattern=r"^\d{4}-\d{2}$"),
+):
+    """Week (Mon-Sun around `date`) or month grid of sky events, with planning notes."""
+    birth = _profile(profile)
+    tz = display_zone(birth)
+    today_local = _today_local(birth)
+    if view == "week":
+        day = date_cls.fromisoformat(date) if date else today_local
+        if not (1801 <= day.year <= 2398):
+            raise HTTPException(422, "date out of range")
+        return week_view(birth, tradition, tz, day, today_local)
+    y, m = _month_arg(month, birth)
+    return month_view(birth, tradition, tz, y, m, today_local)
+
+
+def _cached(name: str, build):
+    f = CACHE_DIR / name
+    if f.exists():
+        return json.loads(f.read_text())
+    out = build()
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(out, ensure_ascii=False, default=str))
+    return out
+
+
+@app.get("/api/forecast")
+def get_forecast(
+    profile: str = "kat",
+    tradition: str = Tradition,
+    view: str = Query("month", pattern="^(month|year)$"),
+    month: str | None = Query(None, pattern=r"^\d{4}-\d{2}$"),
+    year: int | None = Query(None, ge=1801, le=2397),
+    fresh: bool = False,
+):
+    """Month overview, or the personal year from the solar return (`year` = the birthday's year)."""
+    birth = _profile(profile)
+    tz = display_zone(birth)
+    stamp = f"{birth.birth_utc():%Y%m%d%H%M}"
+    if view == "month":
+        y, m = _month_arg(month, birth)
+        name = f"fc-{birth.name.lower()}-m{y:04d}{m:02d}-{tradition}-{stamp}.json"
+        build = lambda: month_forecast(birth, tradition, tz, y, m)  # noqa: E731
+    else:
+        today_local = _today_local(birth)
+        y = year if year is not None else dt_of(personal_year(birth, tradition, today_local)[0]).year
+        name = f"fc-{birth.name.lower()}-y{y}-{tradition}-{stamp}.json"
+        build = lambda: year_forecast(birth, tradition, tz, today_local, y)  # noqa: E731
+    if fresh:
+        (CACHE_DIR / name).unlink(missing_ok=True)
+    return _cached(name, build)
 
 
 # --- places and people (synastry) -------------------------------------------

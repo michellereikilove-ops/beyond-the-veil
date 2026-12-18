@@ -9,10 +9,13 @@ Built so far:
 - **Milestone 2**: the **Chart** screen (Western wheel or Vedic North Indian chart, placements,
   current dasha, today's sky as an overlay) and **Synastry** (add people, inter-aspects, their
   planets in your houses, Vedic Ashtakoota score, and a reading for the two of you).
+- **Milestone 3**: the **Calendar** (Week rows with a "Plan this week" summary, Month grid with
+  colored event dots and retrograde bars) and the **Forecast** (Month overview with a theme word,
+  and your personal year from birthday to birthday on a timeline).
 
 ```
 engine/   Python chart engine (Swiss Ephemeris via pyswisseph) + FastAPI + daily reading writer
-web/      Next.js app (Today screen; other tabs come in later milestones)
+web/      Next.js app (Today, Chart, Synastry, Calendar, Forecast; Guide comes later)
 ```
 
 ## Run it
@@ -86,6 +89,25 @@ Times on the Today screen are shown in the profile's time zone; set
 6. The writer turns the facts into the reading, and code checks it.
 
 Vedic mode uses the seven classical grahas plus Rahu and Ketu (true node).
+
+## How the Calendar and Forecast are computed
+
+Every event is timed to the minute by bisection on Swiss Ephemeris positions
+(`engine/bv_engine/events.py`):
+
+- **Stations** (speed changes sign) and retrograde periods with their full start and end.
+- **Lunations** (New, First Quarter, Full, Last Quarter) with the natal house they fall in;
+  **eclipses** from Swiss Ephemeris' eclipse search, matched to their lunation.
+- **Ingresses** of Sun to Pluto (Vedic: Sun to Saturn plus Rahu/Ketu, with Sankranti names).
+- **Void-of-course Moon** windows of two hours or more (Western only).
+- **Exact transits** to natal Sun, Moon, angles and personal planets, and major aspects in the sky.
+
+The month forecast adds slow transits in orb during the month. The personal year runs
+from one solar return to the next (return Ascendant cast for the birthplace) and lists
+outer-planet transits (grouped across retrograde passes), eclipses, Jupiter and Saturn
+stations and ingresses, Mercury retrograde periods, and in Vedic mode the dasha periods
+that begin. The theme word and overview paragraph are written by Claude when a key is set,
+otherwise by the template writer. Forecasts are cached in `engine/cache/`.
 
 ## Tests
 
