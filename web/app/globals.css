@@ -145,12 +145,13 @@ textarea.journal {
 /* Navigation: bottom bar on phones, side rail on wide screens */
 .nav {
   position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-around;
-  padding: calc(8px + env(safe-area-inset-top)) 6px 8px; background: rgba(6,11,22,.94); border-bottom: 1px solid rgba(226,182,92,.25);
+  padding: calc(8px + env(safe-area-inset-top)) 2px 8px; background: rgba(6,11,22,.94); border-bottom: 1px solid rgba(226,182,92,.25);
 }
 .nav a, .nav span.navitem {
   display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1 1 0; min-width: 0; min-height: 44px;
-  text-decoration: none; color: var(--muted); font: 500 10px var(--body);
+  text-decoration: none; color: var(--muted); font: 500 9.5px var(--body); letter-spacing: -.01em;
 }
+.nav a svg { width: 20px; height: 20px; }
 .nav a[aria-current="page"] { color: var(--gold); text-shadow: 0 0 10px rgba(226,182,92,.7); }
 .nav span.navitem { opacity: .55; cursor: default; }
 .rail { display: none; }
@@ -228,3 +229,13 @@ textarea.journal {
 .star-now { animation: bv-star 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes bv-star { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { .star-now { animation: none; } }
+
+/* Today top: Moon card + story player, two columns on wider screens. */
+.today-top { display: grid; gap: 26px; }
+@media (min-width: 760px) {
+  .today-top { grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+  .today-top .story-card { justify-content: center; }
+  .today-top .player-row { flex-direction: column; gap: 22px; }
+  .today-top .player-row > button { width: 84px !important; height: 84px !important; }
+  .today-top .star-path { flex: none !important; width: 100%; height: 84px !important; }
+}

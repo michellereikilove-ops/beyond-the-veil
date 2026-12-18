@@ -2,14 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { EngineError, Loading, Shell } from "@/components/Shell";
-import { TodayActions } from "@/components/TodayActions";
+import { EngineError, Loading, Shell, TraditionToggle } from "@/components/Shell";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
-import { MoonCard } from "@/components/MoonCard";
+import { MoonCard, MoonHeadline } from "@/components/MoonCard";
 import { Story } from "@/components/Story";
 import { glyph, SIGN_GLYPH } from "@/lib/glyph";
 import { api, fmtMonth } from "@/lib/api";
-import type { TodayReading } from "@/lib/types";
+import type { TodayReading, Tradition } from "@/lib/types";
 import { useTradition } from "@/lib/useTradition";
 
 export default function TodayPage() {
@@ -45,25 +44,31 @@ export default function TodayPage() {
   const r = reading && reading.tradition === tradition ? reading : null;
 
   return (
-    <Shell kicker={"\u00a0"} title="Today" tradition={tradition} onTradition={setTradition}
-      actions={<TodayActions />}>
-      {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} openAspects={openAspects} setOpenAspects={setOpenAspects} />}
+    <Shell kicker={"\u00a0"} title="Today">
+      {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} openAspects={openAspects} setOpenAspects={setOpenAspects} tradition={tradition} setTradition={setTradition} />}
     </Shell>
   );
 }
 
-function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
+function Reading({ r, open, setOpen, openAspects, setOpenAspects, tradition, setTradition }: {
   r: TodayReading; open: boolean; setOpen: (v: boolean) => void; openAspects: boolean; setOpenAspects: (v: boolean) => void;
+  tradition: Tradition; setTradition: (t: Tradition) => void;
 }) {
   const vedic = r.tradition === "vedic";
   return (
     <main className="main">
 
-      {/* Moon */}
-      <MoonCard r={r} />
+      {/* Top of Today: Moon on the left, the story player beside it on the right (Kat, 2026-12-18).
+          On a phone the two stack, Moon first. */}
+      <div className="today-top">
+        <MoonCard r={r} />
+        <Story text={r.story} title="" listenText="" intro={r.todays} collapsible lead={<MoonHeadline r={r} />} />
+      </div>
 
       {/* Sky over your chart */}
       <section className="card" aria-label="Today’s sky over your chart">
+        {/* Western / Vedic lives with the chart it changes (Kat, 2026-12-18). */}
+        <div style={{ display: "flex", justifyContent: "center" }}><TraditionToggle tradition={tradition} onTradition={setTradition} /></div>
         {vedic ? (
           <NorthIndianChart
             natal={r.natal.planets.map((p) => ({ key: p.key, g: p.glyph, house: p.house }))}
@@ -85,13 +90,13 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
         )}
       </section>
 
-      {/* Transits in detail */}
-      <Fold id="tr-h" title="Transits in detail" open={open} setOpen={setOpen}>
+      {/* Transits */}
+      <Fold id="tr-h" title="Transits" open={open} setOpen={setOpen}>
             <HouseGrid transits={r.transits} />
       </Fold>
 
-      {/* Key aspects */}
-      <Fold id="ka-h" title="Key aspects" open={openAspects} setOpen={setOpenAspects}>
+      {/* Aspects */}
+      <Fold id="ka-h" title="Aspects" open={openAspects} setOpen={setOpenAspects}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <p className="label">How long each one lasts</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14, font: "400 12px var(--body)", color: "var(--muted)" }}>
@@ -112,9 +117,6 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
               ))}
             </div>
       </Fold>
-
-      {/* The story of today, at the bottom: celestial player, written story folded away */}
-      <Story text={r.story} title="" listenText="" intro={r.todays} collapsible />
 
       <p className="muted" style={{ margin: 0, font: "400 11px/1.5 var(--body)", textAlign: "center" }}>
         Calculated with Swiss Ephemeris · {r.natal.zodiac}, {r.natal.house_system} houses · times in {r.display_tz.replace("_", " ")}
@@ -239,8 +241,10 @@ function Fold({ id, title, open, setOpen, children }: {
     <section aria-labelledby={id} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="card"
         style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, padding: "0 18px", color: "var(--cream)", cursor: "pointer", textAlign: "left" }}>
-        <span id={id} style={{ font: "600 15px var(--body)" }}>{title}</span>
-        <span style={{ font: "500 13px var(--body)", color: "var(--gold)" }}>{open ? "Hide" : "Show"}</span>
+        {/* Gold all-caps title, same style as the chart key's PLANETS / ASPECT LINES (Kat, 2026-12-18). */}
+        <span id={id} className="label" style={{ fontSize: 13 }}>{title}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="2" aria-hidden="true"
+          style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .2s" }}><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {open && children}
     </section>

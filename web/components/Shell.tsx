@@ -33,10 +33,7 @@ export function Shell({ kicker, title, sub, tradition, onTradition, children, sh
             <h1 className="sr-only">{title}</h1>
             {tradition && onTradition && (
               <div style={{ display: "flex", justifyContent: "center" }}>
-                <div role="group" aria-label="Tradition" className="toggle">
-                  <button type="button" aria-pressed={tradition === "western"} onClick={() => onTradition("western")}>Western</button>
-                  <button type="button" aria-pressed={tradition === "vedic"} onClick={() => onTradition("vedic")}>Vedic</button>
-                </div>
+                <TraditionToggle tradition={tradition} onTradition={onTradition} />
               </div>
             )}
             {sub && <p style={{ margin: 0, font: "400 12px/1.5 var(--body)", color: "var(--muted)" }}>{sub}</p>}
@@ -44,6 +41,16 @@ export function Shell({ kicker, title, sub, tradition, onTradition, children, sh
           {children}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Western / Vedic switch. */
+export function TraditionToggle({ tradition, onTradition }: { tradition: Tradition; onTradition: (t: Tradition) => void }) {
+  return (
+    <div role="group" aria-label="Tradition" className="toggle">
+      <button type="button" aria-pressed={tradition === "western"} onClick={() => onTradition("western")}>Western</button>
+      <button type="button" aria-pressed={tradition === "vedic"} onClick={() => onTradition("vedic")}>Vedic</button>
     </div>
   );
 }

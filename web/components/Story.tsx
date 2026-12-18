@@ -20,8 +20,8 @@ const PATH_D = STOPS.map((p, i) => {
   return `C${mx.toFixed(1)},${q.y.toFixed(1)} ${mx.toFixed(1)},${p.y.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`;
 }).join(" ");
 
-export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false }: {
-  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean;
+export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false, lead }: {
+  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean; lead?: React.ReactNode;
 }) {
   // On Today the written story stays folded away until asked for (Kat, 2026-12-18).
   const [showText, setShowText] = useState(!collapsible);
@@ -75,16 +75,17 @@ export function Story({ text, title = "The story of today", listenText = "Listen
   }
 
   return (
-    <section className="card" {...(title ? { "aria-labelledby": "s-h" } : { "aria-label": "The story of today" })}>
+    <section className="card story-card" {...(title ? { "aria-labelledby": "s-h" } : { "aria-label": "The story of today" })}>
       {title && (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <p id="s-h" className="label">{title}</p>
       </div>
       )}
+      {lead}
       {/* Celestial player (Kat, 2026-12-18): a compact orb beside a star path of the
           day's planets, in the order the story visits them. The path draws in gold
           and each planet lights up as the narration reaches it. */}
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+      <div className="player-row" style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <button type="button" onClick={toggle} disabled={!supported} className={playing ? "orb playing" : "orb"}
           aria-label={playing ? "Pause the story" : "Listen to the story"}
           style={{ flex: "none", width: 58, height: 58, borderRadius: "50%", border: "1px solid #f3d48f",
@@ -97,7 +98,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ marginLeft: 3 }}><path d="M7 4.5v15l13-7.5z" /></svg>
           )}
         </button>
-        <svg aria-hidden="true" viewBox="0 0 260 64" style={{ flex: 1, minWidth: 0, height: 64, overflow: "visible" }}>
+        <svg aria-hidden="true" className="star-path" viewBox="0 0 260 64" style={{ flex: 1, minWidth: 0, height: 64, overflow: "visible" }}>
           <path d={PATH_D} fill="none" stroke="rgba(159,176,191,.28)" strokeWidth="1" strokeDasharray="2 3" />
           <path d={PATH_D} fill="none" stroke="#e2b65c" strokeWidth="1.4" pathLength={1}
             strokeDasharray={`${progress} 1`} style={{ filter: "drop-shadow(0 0 4px rgba(226,182,92,.8))", transition: "stroke-dasharray .4s linear" }} />
