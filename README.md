@@ -136,6 +136,15 @@ Docker volume, so they survive updates. `.env` stays on your computer.
 The app only listens on this computer (`127.0.0.1`). With `BV_PASSWORD` set,
 every page asks for the password once per browser.
 
+### More than one person
+
+Sign in with any name and the app password: that makes you the owner. In **Settings → Account**
+you can add other people with a name and a password of their own. Each person who signs in gets
+their own birth data, people list, readings and forecasts; only the owner can add or remove
+sign-ins. Removing someone stops their sign-in but keeps their birth data, so adding the same
+name again brings it back. Saving a new password for an existing name signs out their other devices.
+Sign-ins are kept in `users.json` in the data folder (passwords are stored as scrypt hashes).
+
 ## Put it online with Google Cloud Run (phone + desktop, PC can be off)
 
 Fits Google's free allowance for one person (scales to zero when idle). Needs a

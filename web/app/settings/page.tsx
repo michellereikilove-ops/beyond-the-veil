@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Account } from "@/components/Account";
 import { Shell } from "@/components/Shell";
 import { MediumWidget, SmallWidget, type WidgetData } from "@/components/Widgets";
 import { ALERT_ROWS, chooseAlerts, disableAlerts, enableAlerts, loadPrefs, MAX_PER_DAY, savePrefs, type Alert } from "@/lib/alerts";
@@ -156,6 +157,8 @@ export default function SettingsPage() {
           </Link>
           <Link href="/welcome" style={{ font: "500 13px var(--body)" }}>See the welcome again</Link>
         </section>
+
+        <Account />
       </main>
     </Shell>
   );
