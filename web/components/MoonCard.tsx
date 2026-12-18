@@ -14,7 +14,7 @@ export function MoonCard({ r }: { r: TodayReading }) {
   return (
     <section className="card" aria-labelledby="mo-h" style={{ gap: 14, padding: "18px 18px 16px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <MoonIcon fraction={m.illumination} waxing={m.waxing} size={72} breathe />
+        <MoonIcon fraction={m.illumination} waxing={m.waxing} size={64} magic />
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <p id="mo-h" className="label">Moon today{meaning && <> · {meaning.keyword}</>}</p>
           <p style={{ margin: 0, font: "600 22px/1.15 var(--display)", color: "var(--cream)" }}>{m.phase}</p>
