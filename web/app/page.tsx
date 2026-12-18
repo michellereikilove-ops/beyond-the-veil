@@ -22,7 +22,7 @@ export default function TodayPage() {
   }, [router]);
   const [reading, setReading] = useState<TodayReading | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const [openAspects, setOpenAspects] = useState(true);
 
   useEffect(() => {
