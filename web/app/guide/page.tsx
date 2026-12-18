@@ -31,11 +31,8 @@ export default function GuidePage() {
 
   return (
     <Shell kicker="Reference" title="Guide" tradition={tradition} onTradition={setTradition}>
-      <main className="main" style={{ gap: 16 }}>
-        <p style={{ margin: 0, font: "400 14px/1.6 var(--body)", color: "#c3ccd5" }}>
-          What each planet and house means, in general and in your chart. Tap any entry to read more.
-        </p>
-        <div role="group" aria-label="Guide section" className="toggle" style={{ alignSelf: "flex-start" }}>
+      <main className="main" style={{ gap: 18 }}>
+        <div role="group" aria-label="Guide section" className="toggle" style={{ alignSelf: "center" }}>
           <button type="button" aria-pressed={section === "planets"} onClick={() => pick("planets")} style={{ minHeight: 38, padding: "0 20px", fontSize: 13 }}>Planets</button>
           <button type="button" aria-pressed={section === "houses"} onClick={() => pick("houses")} style={{ minHeight: 38, padding: "0 20px", fontSize: 13 }}>Houses</button>
         </div>
@@ -47,7 +44,7 @@ export default function GuidePage() {
                 <Entry key={e.id} e={e} vedic={vedic} open={open === e.id} toggle={() => setOpen(open === e.id ? "" : e.id)} />
               ))}
             </div>
-            <p className="muted" style={{ margin: 0, textAlign: "center", font: "400 12px var(--body)" }}>
+            <p className="muted" style={{ margin: 0, textAlign: "center", font: "400 11px/1.5 var(--body)" }}>
               {vedic ? "Sidereal · Lahiri ayanamsa · Whole sign houses" : "Tropical · Placidus houses"}
             </p>
           </>
