@@ -91,7 +91,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
       </Fold>
 
       {/* The story of today: energy summary + weather report, one play button */}
-      <Story text={r.story} title="" listenText="Listen to today’s story" intro={r.todays} />
+      <Story text={r.story} title="" listenText="" intro={r.todays} />
 
       {/* Key aspects */}
       <Fold id="ka-h" title="Key aspects" open={openAspects} setOpen={setOpenAspects}>

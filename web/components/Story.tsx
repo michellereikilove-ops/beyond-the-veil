@@ -75,9 +75,11 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           )}
         </button>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
-          <span style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>
-            {playing ? "Playing…" : supported ? listenText : "Listening isn’t available in this browser"}
-          </span>
+          {(listenText || !supported) && (
+            <span style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>
+              {!supported ? "Listening isn’t available in this browser" : playing ? "Playing…" : listenText}
+            </span>
+          )}
           <div style={{ height: 4, borderRadius: 2, background: "rgba(159,176,191,.25)" }}>
             <div style={{ height: 4, borderRadius: 2, width: `${Math.round(progress * 100)}%`, background: "#e2b65c" }} />
           </div>
