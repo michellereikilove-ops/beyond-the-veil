@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
 import { JournalEntries } from "@/components/JournalEntries";
+import { StarStreak } from "@/components/StarStreak";
+import { BODY_FOCUS } from "@/lib/bodyFocus";
 import { Reflection } from "@/components/Reflection";
 import { WordHero } from "@/components/WordHero";
 import { api } from "@/lib/api";
@@ -42,8 +44,18 @@ function Body({ r }: { r: TodayReading }) {
   const { tags, keys } = journalTags(r);
   const [refresh, setRefresh] = useState(0);
   const [showPast, setShowPast] = useState(false);
-  // Arriving from an old journal link (#past) opens the past reflections.
-  useEffect(() => { if (window.location.hash === "#past") setShowPast(true); }, []);
+  const [evening, setEvening] = useState(false);
+  useEffect(() => {
+    // Arriving at #past (old journal links, or the link in the journal box) opens the past reflections.
+    const open = () => { if (window.location.hash === "#past") setShowPast(true); };
+    open();
+    window.addEventListener("hashchange", open);
+    // Evening close from 6 PM until 4 AM, on this device's clock.
+    const h = new Date().getHours();
+    setEvening(h >= 18 || h < 4);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
+  const body = BODY_FOCUS[r.moon.sign];
   return (
     <main className="main">
       <WordHero word={r.word} />
@@ -53,12 +65,24 @@ function Body({ r }: { r: TodayReading }) {
 
       {/* Journal block: the contemplation sits with the writing box. */}
       <Reflection date={`${r.date}`} word={r.word} tags={tags} keys={keys} prompt={r.contemplation} tradition={r.tradition}
-        onSaved={() => setRefresh((n) => n + 1)}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 6, textAlign: "center" }}>
-          <p className="label" style={{ fontSize: 10 }}>For contemplation</p>
-          <p style={{ margin: 0, font: "italic 500 19px/1.4 var(--display)", color: "#c9b58a" }}>{r.contemplation}</p>
-        </div>
+        onSaved={() => setRefresh((n) => n + 1)} evening={evening}>
+        {evening ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, textAlign: "center" }}>
+            <p className="label" style={{ fontSize: 10 }}>As the day closes</p>
+            <p style={{ margin: 0, font: "italic 500 19px/1.4 var(--display)", color: "#c9b58a" }}>
+              How did {r.word.charAt(0) + r.word.slice(1).toLowerCase()} show up for you today, and what will you carry into tomorrow?
+            </p>
+          </div>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, textAlign: "center" }}>
+            <p className="label" style={{ fontSize: 10 }}>For contemplation</p>
+            <p style={{ margin: 0, font: "italic 500 19px/1.4 var(--display)", color: "#c9b58a" }}>{r.contemplation}</p>
+          </div>
+        )}
       </Reflection>
+
+      {/* Practice streak: the last two weeks as a constellation of the days you reflected. */}
+      <StarStreak today={r.date} refreshKey={refresh} />
 
       {/* Practice */}
       <section className="card" aria-labelledby="ri-h">
@@ -69,6 +93,7 @@ function Body({ r }: { r: TodayReading }) {
         </div>
         <Small label={r.practice.breath_title} text={r.practice.breath} />
         <Small label="Small act" text={r.practice.small_act} />
+        {body && <Small label={`Body focus · Moon in ${r.moon.sign} · ${body.area}`} text={body.tend} />}
       </section>
 
       {/* Past reflections: the journal lives here now, folded away (Kat, 2026-12-18). */}

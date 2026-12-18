@@ -16,6 +16,8 @@ export interface JournalEntry {
   prompt?: string;
   tradition?: string;
   text: string;
+  evening?: string;      // evening close, written after 6 PM
+  mood?: string;         // energy check-in
   saved: string;         // ISO time
 }
 

@@ -337,6 +337,8 @@ class JournalIn(BaseModel):
     prompt: str | None = Field(default=None, max_length=600)
     tradition: str | None = Field(default=None, max_length=20)
     text: str = Field(max_length=20000)
+    evening: str | None = Field(default=None, max_length=20000)  # evening close, same day
+    mood: str | None = Field(default=None, max_length=30)        # energy check-in
     saved: str = Field(max_length=40)
 
 

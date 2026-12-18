@@ -73,7 +73,13 @@ export function JournalEntries({ refreshKey = 0 }: { refreshKey?: number }) {
                   <span style={{ font: "600 20px/1 var(--display)", letterSpacing: ".08em", color: "var(--gold-light)" }}>{e.word}</span>
                 </div>
                 {e.prompt && <p style={{ margin: 0, font: "italic 500 16px/1.4 var(--display)", color: "#c9b58a" }}>{e.prompt}</p>}
-                <p style={{ margin: 0, font: "400 14px/1.6 var(--body)", color: "#e6e9ee", whiteSpace: "pre-wrap" }}>{e.text}</p>
+                {e.mood && <span className="tag" style={{ alignSelf: "flex-start", color: "var(--gold-light)" }}>Felt {e.mood.toLowerCase()}</span>}
+                {e.text && <p style={{ margin: 0, font: "400 14px/1.6 var(--body)", color: "#e6e9ee", whiteSpace: "pre-wrap" }}>{e.text}</p>}
+                {e.evening && (
+                  <p style={{ margin: 0, font: "400 14px/1.6 var(--body)", color: "#c3ccd5", whiteSpace: "pre-wrap" }}>
+                    <span className="label" style={{ fontSize: 9, marginRight: 8 }}>Evening</span>{e.evening}
+                  </p>
+                )}
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
                   {e.tags.map((t) => <span key={t} className="tag">{t}</span>)}
                   <span style={{ flex: 1 }} />
