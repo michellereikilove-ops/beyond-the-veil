@@ -32,7 +32,7 @@ export function Shell({ kicker, title, sub, tradition, onTradition, children, sh
                 The heading stays for screen readers. */}
             <h1 className="sr-only">{title}</h1>
             {tradition && onTradition && (
-              <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <div style={{ display: "flex", justifyContent: "center" }}>
                 <div role="group" aria-label="Tradition" className="toggle">
                   <button type="button" aria-pressed={tradition === "western"} onClick={() => onTradition("western")}>Western</button>
                   <button type="button" aria-pressed={tradition === "vedic"} onClick={() => onTradition("vedic")}>Vedic</button>
