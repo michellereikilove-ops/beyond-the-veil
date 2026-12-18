@@ -59,6 +59,9 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
   return (
     <main className="main">
 
+      {/* The story of today, at the top: play button first, written story folded away */}
+      <Story text={r.story} title="" listenText="" intro={r.todays} collapsible />
+
       {/* Moon */}
       <MoonCard r={r} />
 
@@ -112,9 +115,6 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
               ))}
             </div>
       </Fold>
-
-      {/* The story of today: energy summary + weather report, one play button */}
-      <Story text={r.story} title="" listenText="" intro={r.todays} />
 
       <p className="muted" style={{ margin: 0, font: "400 11px/1.5 var(--body)", textAlign: "center" }}>
         Calculated with Swiss Ephemeris · {r.natal.zodiac}, {r.natal.house_system} houses · times in {r.display_tz.replace("_", " ")}

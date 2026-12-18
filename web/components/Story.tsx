@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getNarrator, narrate } from "@/lib/narrator";
 
-export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro }: {
-  text: string; title?: string; listenText?: string; intro?: string;
+export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false }: {
+  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean;
 }) {
+  // On Today the written story stays folded away until asked for (Kat, 2026-12-18).
+  const [showText, setShowText] = useState(!collapsible);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [supported, setSupported] = useState(true);
@@ -58,10 +60,12 @@ export function Story({ text, title = "The story of today", listenText = "Listen
 
   return (
     <section className="card" {...(title ? { "aria-labelledby": "s-h" } : { "aria-label": "The story of today" })}>
+      {title && (
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        {title ? <p id="s-h" className="label">{title}</p> : <span />}
+        <p id="s-h" className="label">{title}</p>
         <span className="muted" style={{ font: "500 12px var(--body)" }}>{minutes} min listen</span>
       </div>
+      )}
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <button type="button" onClick={toggle} disabled={!supported}
           aria-label={playing ? "Pause the story" : "Listen to the story"}
@@ -83,11 +87,20 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           <div style={{ height: 4, borderRadius: 2, background: "rgba(159,176,191,.25)" }}>
             <div style={{ height: 4, borderRadius: 2, width: `${Math.round(progress * 100)}%`, background: "#e2b65c" }} />
           </div>
-          <span className="muted" style={{ font: "400 12px var(--body)" }}>Read by {narrator} · <Link href="/settings#narrator">change voice</Link></span>
+          <span className="muted" style={{ font: "400 12px var(--body)" }}>{!title && `${minutes} min listen · `}Read by {narrator} · <Link href="/settings#narrator">change voice</Link></span>
         </div>
       </div>
       {/* One story: the day's summary flows straight into the weather report. */}
-      <p style={{ margin: 0, font: "400 15px/1.7 var(--body)", whiteSpace: "pre-line" }}>{spoken}</p>
+      {collapsible && (
+        <button type="button" onClick={() => setShowText(!showText)} aria-expanded={showText} aria-controls="story-text"
+          style={{ alignSelf: "center", display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", padding: "2px 8px",
+            font: "500 13px var(--body)", color: "var(--gold)", cursor: "pointer" }}>
+          {showText ? "Hide the story" : "Read the story"}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"
+            style={{ transform: showText ? "rotate(180deg)" : "none", transition: "transform .2s" }}><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+      )}
+      {showText && <p id="story-text" style={{ margin: 0, font: "400 15px/1.7 var(--body)", whiteSpace: "pre-line" }}>{spoken}</p>}
     </section>
   );
 }
