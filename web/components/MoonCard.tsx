@@ -17,6 +17,8 @@ export function MoonCard({ r }: { r: TodayReading }) {
     .filter((d) => d && !d.startsWith("Nakshatra"));
   return (
     <section className="card" aria-labelledby="mo-h" style={{ gap: 12, padding: "18px 18px 20px", alignItems: "center", textAlign: "center", position: "relative", overflow: "hidden" }}>
+      {/* The Moon's pull on the Self leads the card, above the Moon (Kat, 2026-12-18). */}
+      {pull && <p style={{ margin: "2px 0 6px", font: "italic 500 20px/1.35 var(--display)", color: "var(--gold-light)", textShadow: "0 0 18px rgba(226,182,92,.35)" }}>{pull}</p>}
       <div style={{ position: "relative", width: "72%", maxWidth: 260, aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {/* The Moon's sign written in the stars, drawing itself in behind the Moon. */}
         <span title={`${m.sign} constellation`} style={{ position: "absolute", inset: "-22%", opacity: 0.55, pointerEvents: "none" }}>
@@ -38,7 +40,6 @@ export function MoonCard({ r }: { r: TodayReading }) {
           {timing.map((d, i) => <span key={i} style={{ display: "block" }}>{d[0].toUpperCase() + d.slice(1)}</span>)}
         </p>
       )}
-      {pull && <p style={{ margin: "6px 0 0", font: "italic 500 20px/1.35 var(--display)", color: "var(--gold-light)", textShadow: "0 0 18px rgba(226,182,92,.35)" }}>{pull}</p>}
     </section>
   );
 }
