@@ -32,6 +32,9 @@ def natal_chart(birth: BirthData, tradition: str = E.WESTERN, now: datetime | No
     jd = E.julian_day(when)
     cusps, asc, mc = E.houses(jd, birth.lat, birth.lon, tradition)
     planets = [planet_entry(b, jd, tradition, cusps) for b in E.bodies_for(tradition)]
+    if tradition == E.VEDIC:
+        for p in planets:
+            p["nakshatra"] = nakshatra(p["lon"])["name"]
     chart = {
         "tradition": tradition,
         "zodiac": "sidereal (Lahiri)" if tradition == E.VEDIC else "tropical",
@@ -42,7 +45,10 @@ def natal_chart(birth: BirthData, tradition: str = E.WESTERN, now: datetime | No
         "midheaven": {"lon": round(mc, 4), "sign": E.SIGNS[E.sign_of(mc)], "dms": E.format_dms(mc)},
         "cusps": [round(c, 4) for c in cusps],
         "planets": planets,
+        "time_unknown": birth.time_unknown,
     }
+    if tradition == E.VEDIC:
+        chart["ascendant"]["nakshatra"] = nakshatra(asc)["name"]
     if tradition == E.VEDIC:
         chart["ayanamsa"] = round(E.ayanamsa(jd), 4)
         moon = next(p for p in planets if p["key"] == "moon")
@@ -64,7 +70,7 @@ def natal_points(chart: dict) -> list[dict]:
         {"key": p["key"], "name": p["name"], "glyph": p["glyph"], "lon": p["lon"]}
         for p in chart["planets"]
     ]
-    if chart["tradition"] == E.WESTERN:
+    if chart["tradition"] == E.WESTERN and not chart.get("time_unknown"):
         points.append({"key": "asc", "name": "Ascendant", "glyph": "AC", "lon": chart["ascendant"]["lon"]})
         points.append({"key": "mc", "name": "Midheaven", "glyph": "MC", "lon": chart["midheaven"]["lon"]})
     return points

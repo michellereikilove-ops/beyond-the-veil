@@ -350,6 +350,39 @@
     "attention",
     "home"
    ]
+  },
+  {
+   "id": "rilke-two-solitudes",
+   "text": "Love consists in this, that two solitudes protect and touch and greet each other.",
+   "author": "Rainer Maria Rilke",
+   "source": "Letters to a Young Poet, tr. M. D. Herter Norton",
+   "tags": [
+    "relationship",
+    "love",
+    "heart"
+   ]
+  },
+  {
+   "id": "gibran-spaces",
+   "text": "Let there be spaces in your togetherness.",
+   "author": "Kahlil Gibran",
+   "source": "The Prophet",
+   "tags": [
+    "relationship",
+    "freedom",
+    "love"
+   ]
+  },
+  {
+   "id": "buber-meeting",
+   "text": "All real living is meeting.",
+   "author": "Martin Buber",
+   "source": "I and Thou, tr. Ronald Gregor Smith",
+   "tags": [
+    "relationship",
+    "presence",
+    "spirit"
+   ]
   }
  ]
 }

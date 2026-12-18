@@ -1,3 +1,8 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
 const ICONS: Record<string, React.ReactNode> = {
   Today: <><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></>,
   Chart: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><path d="M12 3v18M3 12h18" /></>,
@@ -6,7 +11,14 @@ const ICONS: Record<string, React.ReactNode> = {
   Forecast: <><path d="M3 17l5-5 4 4 8-8" /><path d="M15 8h5v5" /></>,
   Guide: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 21V5M8 7h7" /></>,
 };
-const TABS = ["Today", "Chart", "Synastry", "Calendar", "Forecast", "Guide"];
+const TABS: { name: string; href?: string }[] = [
+  { name: "Today", href: "/" },
+  { name: "Chart", href: "/chart" },
+  { name: "Synastry", href: "/synastry" },
+  { name: "Calendar" },
+  { name: "Forecast" },
+  { name: "Guide" },
+];
 
 function Icon({ name }: { name: string }) {
   return (
@@ -14,16 +26,18 @@ function Icon({ name }: { name: string }) {
   );
 }
 
-/** Only Today is built in milestone 1; the other tabs show as coming soon. */
+/** Tabs without a page yet show as coming soon. */
 export function Nav({ variant }: { variant: "bar" | "rail" }) {
+  const path = usePathname() ?? "/";
+  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <nav aria-label="Main" className={variant === "bar" ? "nav" : "rail"}>
       {variant === "rail" && <Logo />}
       {TABS.map((t) =>
-        t === "Today" ? (
-          <a key={t} href="/" aria-current="page"><Icon name={t} /><span>{t}</span></a>
+        t.href ? (
+          <Link key={t.name} href={t.href} aria-current={active(t.href) ? "page" : undefined}><Icon name={t.name} /><span>{t.name}</span></Link>
         ) : (
-          <span key={t} className="navitem" title="Coming in a later milestone"><Icon name={t} /><span>{t}</span></span>
+          <span key={t.name} className="navitem" title="Coming in a later milestone"><Icon name={t.name} /><span>{t.name}</span></span>
         ),
       )}
     </nav>
