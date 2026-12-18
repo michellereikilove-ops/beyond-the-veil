@@ -90,13 +90,13 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects, tradition, set
         )}
       </section>
 
-      {/* Transits in detail */}
-      <Fold id="tr-h" title="Transits in detail" open={open} setOpen={setOpen}>
+      {/* Transits */}
+      <Fold id="tr-h" title="Transits" open={open} setOpen={setOpen}>
             <HouseGrid transits={r.transits} />
       </Fold>
 
-      {/* Key aspects */}
-      <Fold id="ka-h" title="Key aspects" open={openAspects} setOpen={setOpenAspects}>
+      {/* Aspects */}
+      <Fold id="ka-h" title="Aspects" open={openAspects} setOpen={setOpenAspects}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <p className="label">How long each one lasts</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14, font: "400 12px var(--body)", color: "var(--muted)" }}>
@@ -241,8 +241,10 @@ function Fold({ id, title, open, setOpen, children }: {
     <section aria-labelledby={id} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="card"
         style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, padding: "0 18px", color: "var(--cream)", cursor: "pointer", textAlign: "left" }}>
-        <span id={id} style={{ font: "600 15px var(--body)" }}>{title}</span>
-        <span style={{ font: "500 13px var(--body)", color: "var(--gold)" }}>{open ? "Hide" : "Show"}</span>
+        {/* Gold all-caps title, same style as the chart key's PLANETS / ASPECT LINES (Kat, 2026-12-18). */}
+        <span id={id} className="label" style={{ fontSize: 13 }}>{title}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="2" aria-hidden="true"
+          style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .2s" }}><path d="M6 9l6 6 6-6" /></svg>
       </button>
       {open && children}
     </section>
