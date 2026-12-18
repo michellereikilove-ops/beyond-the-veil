@@ -2,6 +2,18 @@ import { CONSTELLATIONS } from "@/lib/constellations";
 
 /** The Moon drawn at its real phase (lit fraction, waxing or waning).
  * `magic` gives it a brighter glow (Today's Moon card). */
+/** SVG path of the lit part of a Moon of radius 26 centred at (30, 30).
+ * Northern-hemisphere view: waxing light grows from the right, waning shadow
+ * grows from the right (the lit part shrinks toward the left). */
+export function moonPath(fraction: number, waxing: boolean): string {
+  const r = 26;
+  const f = Math.min(1, Math.max(0, fraction));
+  const rx = Math.abs(1 - 2 * f) * r;
+  const lit = waxing ? 1 : 0;
+  const sweepTerm = f > 0.5 ? lit : 1 - lit;
+  return `M30 4 A${r} ${r} 0 0 ${lit} 30 56 A${rx} ${r} 0 0 ${sweepTerm} 30 4z`;
+}
+
 export function MoonIcon({ fraction, waxing, size = 56, magic = false }: {
   fraction: number; waxing: boolean; size?: number; magic?: boolean;
 }) {
@@ -34,7 +46,7 @@ export function MoonIcon({ fraction, waxing, size = 56, magic = false }: {
 }
 
 /** The constellation of a zodiac sign, drawing itself in line by line, stars twinkling. */
-export function Constellation({ sign, width = 140 }: { sign: string; width?: number }) {
+export function Constellation({ sign, width = 140 }: { sign: string; width?: number | string }) {
   const c = CONSTELLATIONS[sign];
   if (!c) return null;
   return (

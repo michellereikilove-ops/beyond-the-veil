@@ -1,21 +1,35 @@
-/** The eight Moon phases as a cycle of light and shadow (after Dane Rudhyar's
- * lunation cycle). `move` turns the phase's balance of light and shadow into
- * one Power Move, aimed at the area of life (house) the Moon is lighting. */
-export const PHASE_MOVE: Record<string, (area: string) => string> = {
-  "New Moon": (area) =>
-    `The sky is almost all shadow, the dark soil where seeds begin. Rest, listen inward and plant one quiet intention for ${area}.`,
-  "Waxing Crescent": (area) =>
-    `A thin new light is growing while old doubts still pull at you from the shadow. Commit to your intention for ${area} and take the first small step anyway.`,
-  "First Quarter": (area) =>
-    `Light and shadow stand in balance, with the light gaining, so friction is part of growing. Make the decision and act on it in ${area}; choosing under pressure is your power.`,
-  "Waxing Gibbous": (area) =>
-    `The light is almost full and the shadow is shrinking, which can stir impatience. Refine and polish what you have started in ${area} instead of starting over.`,
-  "Full Moon": (area) =>
-    `Full light leaves nothing to hide in the shadow, so what was hidden is revealed. See ${area} clearly, celebrate how far you have come, and release what the light shows you.`,
-  "Waning Gibbous": (area) =>
-    `The light begins to soften as the shadow returns to help you digest. Share what you have learned about ${area}, and give thanks for it.`,
-  "Last Quarter": (area) =>
-    `Light and shadow stand in balance again, now with the shadow growing. Let go of what no longer fits in ${area}; clearing space is your power.`,
-  "Waning Crescent": (area) =>
-    `Only a sliver of light remains in a deepening shadow. Rest, heal and forgive around ${area}, so you are ready for the next new seed.`,
+/** One-line highlight of the Moon's pull on the Self: the phase (after Dane
+ * Rudhyar's lunation cycle, light growing or shadow growing) sets the action,
+ * the house the Moon is passing through sets where it lands. */
+export const PHASE_PULL: Record<string, string> = {
+  "New Moon": "plant one quiet intention for",
+  "Waxing Crescent": "take a brave first step toward",
+  "First Quarter": "decide and act on",
+  "Waxing Gibbous": "refine and polish",
+  "Full Moon": "see clearly and celebrate",
+  "Waning Gibbous": "share and give thanks for",
+  "Last Quarter": "let go of what no longer fits in",
+  "Waning Crescent": "rest, heal and forgive around",
 };
+
+/** What each house holds, phrased for the Self (house number 1-12, either tradition). */
+export const HOUSE_PULL: Record<number, string> = {
+  1: "who you are and how you show up",
+  2: "what you value and what sustains you",
+  3: "the words you speak and the people close by",
+  4: "your home, roots and inner foundation",
+  5: "your joy, creativity and play",
+  6: "your daily rhythm, work and body",
+  7: "your partnerships and closest bonds",
+  8: "what you share, fear and transform",
+  9: "what you believe and where you are headed",
+  10: "your calling and how you are seen",
+  11: "your friends, community and hopes",
+  12: "your inner world, dreams and rest",
+};
+
+export function moonPull(phase: string, house?: number): string | null {
+  const act = PHASE_PULL[phase];
+  if (!act) return null;
+  return `The Moon pulls you to ${act} ${house ? HOUSE_PULL[house] : "yourself"}.`;
+}
