@@ -18,6 +18,8 @@ export function Shell({ kicker, title, sub, tradition, onTradition, children, sh
           <g fill="#f3d48f"><circle cx="8" cy="92" r="1.6" /><circle cx="34" cy="70" r="2" /><circle cx="58" cy="78" r="1.4" /><circle cx="82" cy="46" r="2.4" /><circle cx="110" cy="40" r="1.6" /><circle cx="138" cy="12" r="2.2" /><circle cx="92" cy="84" r="1.5" /></g>
         </svg>
         {shoot && <span className="shoot" aria-hidden="true" key={shoot} />}
+        {/* Phone menu: pinned to the top of the screen (Kat, 2026-12-18). */}
+        <Nav variant="bar" />
         <div className="column">
           <header style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 22px 6px" }}>
             {actions ? (
@@ -42,7 +44,6 @@ export function Shell({ kicker, title, sub, tradition, onTradition, children, sh
           </header>
           {children}
         </div>
-        <Nav variant="bar" />
       </div>
     </div>
   );

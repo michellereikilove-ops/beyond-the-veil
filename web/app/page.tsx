@@ -112,7 +112,6 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
       {/* Transits in detail */}
       <Fold id="tr-h" title="Transits in detail" open={open} setOpen={setOpen}>
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <p className="label" style={{ marginBottom: 8 }}>Planets through your houses · {vedic ? "Vedic, whole sign" : "Western, Placidus"}</p>
               {r.transits.map((t) => (
                 <div key={t.key} style={{ display: "grid", gridTemplateColumns: "34px minmax(0, 1fr) auto", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: "1px solid rgba(226,182,92,.14)" }}>
                   <span aria-hidden="true" style={{ font: "20px/1 serif", color: "var(--gold-light)", textAlign: "center" }}>{glyph(t.g)}</span>
