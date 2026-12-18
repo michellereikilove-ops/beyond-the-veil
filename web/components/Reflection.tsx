@@ -4,22 +4,33 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadJournal, saveEntry } from "@/lib/journal";
 
-/** Journal box on Today. Entries stay on this device (one per day). */
+/** Journal box on Today. One entry per day, saved to your login so it shows on every device. */
 export function Reflection({ date, word, tags, keys, prompt, tradition }: {
   date: string; word: string; tags: string[]; keys: string[]; prompt: string; tradition: string;
 }) {
   const [text, setText] = useState("");
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const e = loadJournal()[date];
-    setText(e?.text ?? "");
-    setSaved(Boolean(e));
+    let cancelled = false;
+    loadJournal().then((all) => {
+      if (cancelled) return;
+      const e = all[date];
+      setText(e?.text ?? "");
+      setSaved(Boolean(e));
+    }).catch(() => undefined);
+    return () => { cancelled = true; };
   }, [date]);
 
-  function save() {
-    saveEntry({ date, word, tags, keys, prompt: prompt.replace(/^Sit with this:\s*/, ""), tradition, text, saved: new Date().toISOString() });
-    setSaved(true);
+  async function save() {
+    setError("");
+    try {
+      await saveEntry({ date, word, tags, keys, prompt: prompt.replace(/^Sit with this:\s*/, ""), tradition, text, saved: new Date().toISOString() });
+      setSaved(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
   }
 
   return (
@@ -29,7 +40,7 @@ export function Reflection({ date, word, tags, keys, prompt, tradition }: {
         <Link href="/journal" style={{ font: "500 12px var(--body)" }}>Open journal</Link>
       </div>
       <label style={{ display: "flex", flexDirection: "column", gap: 6, font: "400 12px var(--body)", color: "var(--muted)" }}>
-        Write what comes up. It’s saved with today’s Word and sky, on this device only.
+        Write what comes up. It’s saved with today’s Word and sky, and shows on every device you sign in on.
         <textarea className="journal" rows={4} value={text} placeholder={prompt.replace(/^Sit with this:\s*/, "")}
           onChange={(e) => { setText(e.target.value); setSaved(false); }} />
       </label>
@@ -37,6 +48,7 @@ export function Reflection({ date, word, tags, keys, prompt, tradition }: {
         <button type="button" className="btn-gold" onClick={save} disabled={!text.trim()}>{saved ? "Saved ✓" : "Save to journal"}</button>
         <span className="muted" style={{ font: "400 12px var(--body)" }}>Tagged: {[word, ...tags].join(" · ")}</span>
       </div>
+      {error && <p role="alert" style={{ margin: 0, color: "#f0a0a0", font: "500 13px var(--body)" }}>Not saved: {error}</p>}
     </section>
   );
 }

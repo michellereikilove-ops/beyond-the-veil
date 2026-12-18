@@ -7,7 +7,7 @@ import json
 from datetime import date as date_cls, datetime, timezone
 from zoneinfo import available_timezones
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Path, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
@@ -26,7 +26,7 @@ from .reading.writer import QUOTES_BY_ID, has_claude_credentials
 from .synastry import synastry
 from .today import CACHE_DIR, display_zone, reading_moment, today
 from .transits import transits_for
-from . import users
+from . import journal, users
 
 app = FastAPI(title="BEYONDtheVEIL engine", version="0.1.0")
 app.add_middleware(
@@ -309,6 +309,42 @@ def get_forecast(
     if fresh:
         (CACHE_DIR / name).unlink(missing_ok=True)
     return _cached(name, build)
+
+
+# --- journal (per person, on the server) -----------------------------------
+
+class JournalIn(BaseModel):
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    word: str = Field(default="", max_length=60)
+    tags: list[str] = Field(default_factory=list, max_length=40)
+    keys: list[str] | None = Field(default=None, max_length=40)
+    prompt: str | None = Field(default=None, max_length=600)
+    tradition: str | None = Field(default=None, max_length=20)
+    text: str = Field(max_length=20000)
+    saved: str = Field(max_length=40)
+
+
+@app.get("/api/journal")
+def get_journal():
+    return {"entries": journal.load()}
+
+
+@app.put("/api/journal/{day}")
+def put_journal(day: str, e: JournalIn):
+    if day != e.date:
+        raise HTTPException(400, "date mismatch")
+    journal.put(e.model_dump(exclude_none=True))
+    return {"ok": True}
+
+
+@app.post("/api/journal/import")
+def import_journal(entries: list[JournalIn] = Body(max_length=5000)):
+    return {"added": journal.merge([e.model_dump(exclude_none=True) for e in entries])}
+
+
+@app.delete("/api/journal/{day}", status_code=204)
+def delete_journal(day: str = Path(pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    journal.delete(day)
 
 
 # --- places and people (synastry) -------------------------------------------

@@ -143,7 +143,15 @@ you can add other people with a name and a password of their own. Each person wh
 their own birth data, people list, readings and forecasts; only the owner can add or remove
 sign-ins. Removing someone stops their sign-in but keeps their birth data, so adding the same
 name again brings it back. Saving a new password for an existing name signs out their other devices.
-Sign-ins are kept in `users.json` in the data folder (passwords are stored as scrypt hashes).
+To let people **create their own login**, choose an invite code under *Let people create their own
+login* in Settings and share it with the app link; they tap *New here? Create your login* on the
+sign-in page. Sign-up is closed until you set a code, and you can close it again at any time.
+
+Journal entries are saved on the server for each login, so they show on every device that person
+signs in on. Entries written before this update are copied up from the browser the first time the
+journal opens there.
+
+Sign-ins are kept in `users.json` and journals in `journal/` in the data folder (passwords are stored as scrypt hashes).
 
 ## Put it online with Google Cloud Run (phone + desktop, PC can be off)
 

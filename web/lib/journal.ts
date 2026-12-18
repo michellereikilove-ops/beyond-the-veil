@@ -1,6 +1,11 @@
 "use client";
 
-/** The journal lives on this device (localStorage), one entry per day. */
+import { api } from "@/lib/api";
+
+/**
+ * The journal is saved on the server for whoever is signed in, so it shows on every device.
+ * Entries written before that lived in this browser (localStorage); they are copied up once.
+ */
 export const JOURNAL_KEY = "bv-journal";
 
 export interface JournalEntry {
@@ -14,24 +19,27 @@ export interface JournalEntry {
   saved: string;         // ISO time
 }
 
-export function loadJournal(): Record<string, JournalEntry> {
-  try {
-    return JSON.parse(localStorage.getItem(JOURNAL_KEY) ?? "{}");
-  } catch {
-    return {};
-  }
+const json = { "Content-Type": "application/json" };
+
+async function copyUpOldEntries() {
+  let local: Record<string, JournalEntry> = {};
+  try { local = JSON.parse(localStorage.getItem(JOURNAL_KEY) ?? "{}"); } catch { /* unreadable: leave it */ return; }
+  const list = Object.values(local);
+  if (list.length) await api("/journal/import", { method: "POST", headers: json, body: JSON.stringify(list) });
+  localStorage.removeItem(JOURNAL_KEY);
 }
 
-export function saveEntry(e: JournalEntry) {
-  const all = loadJournal();
-  all[e.date] = e;
-  localStorage.setItem(JOURNAL_KEY, JSON.stringify(all));
+export async function loadJournal(): Promise<Record<string, JournalEntry>> {
+  if (localStorage.getItem(JOURNAL_KEY)) await copyUpOldEntries().catch(() => undefined);
+  return (await api<{ entries: Record<string, JournalEntry> }>("/journal")).entries;
 }
 
-export function deleteEntry(date: string) {
-  const all = loadJournal();
-  delete all[date];
-  localStorage.setItem(JOURNAL_KEY, JSON.stringify(all));
+export async function saveEntry(e: JournalEntry) {
+  await api(`/journal/${e.date}`, { method: "PUT", headers: json, body: JSON.stringify(e) });
+}
+
+export async function deleteEntry(date: string) {
+  await api(`/journal/${date}`, { method: "DELETE" });
 }
 
 /** Older entries (milestone 1) only had glyph tags: derive what we can. */

@@ -20,7 +20,9 @@ export default function JournalPage() {
   const [confirm, setConfirm] = useState<string | null>(null);
 
   useEffect(() => {
-    setEntries(Object.values(loadJournal()).sort((a, b) => b.date.localeCompare(a.date)));
+    loadJournal()
+      .then((all) => setEntries(Object.values(all).sort((a, b) => b.date.localeCompare(a.date))))
+      .catch(() => setEntries([]));
   }, []);
 
   const filters = useMemo(() => {
@@ -31,8 +33,8 @@ export default function JournalPage() {
 
   const shown = (entries ?? []).filter((e) => filter === "all" || keysOf(e).includes(filter));
 
-  function remove(date: string) {
-    deleteEntry(date);
+  async function remove(date: string) {
+    await deleteEntry(date).catch(() => undefined);
     setEntries((es) => (es ?? []).filter((e) => e.date !== date));
     setConfirm(null);
   }
@@ -51,7 +53,7 @@ export default function JournalPage() {
       <main className="main" style={{ gap: 16 }}>
         <p style={{ margin: 0, font: "400 14px/1.6 var(--body)", color: "#c3ccd5" }}>
           Every reflection is saved with its day’s Word and sky, so you can see how you meet the same energies over time.
-          Entries stay on this device.
+          Entries are saved to your login and show on every device you sign in on.
         </p>
         <div role="group" aria-label="Filter entries" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {filters.map(([k, label]) => (
