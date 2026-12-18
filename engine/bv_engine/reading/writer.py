@@ -16,6 +16,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from . import language as L
+from .weather import weather_story
 
 log = logging.getLogger(__name__)
 
@@ -178,23 +179,8 @@ def template_reading(day: dict, facts: dict) -> WrittenReading:
         "Fusion": "Sit with this: what wants to become one in me today?",
     }[lead["kind"]]
 
-    # Story: imagery only, no numbers.
-    imgs = [L.STORY_IMAGE[a["transit"]] for a in aspects if a["type"] == "transit-natal"]
-    seen = []
-    for i in imgs:
-        if i not in seen:
-            seen.append(i)
-    story = [
-        "Imagine standing at the edge of a quiet lake at dusk.",
-        f"You notice {seen[0] if seen else L.STORY_IMAGE['moon']}, and in that light you see your own face on the water.",
-    ]
-    if len(seen) > 1:
-        story.append(f"Further off there is {seen[1]}, and it is there for you, whether you reach for it today or not.")
-    if len(seen) > 2:
-        story.append(f"Beyond that you sense {seen[2]}. You don't have to choose yet.")
-    story.append(f"The word that rises from the water is {word.lower()}. Say it softly.")
-    story.append("Feel your feet on the ground. Breathe in the cool air, and let it reach you.")
-    story_text = " ".join(story)
+    # Story: the astrology weather report, spoken, no numbers.
+    story_text = weather_story(day, word)
 
     notes = []
     for a in aspects:
@@ -238,8 +224,19 @@ TODAY'S: Executive summary paragraph. Connect the elements. Digestible. Leave ro
 contemplation of Self. Around 110 to 150 words. You may name planets and houses, but no degrees,
 orbs or dense numbers. Follow it with one short contemplation question (in `contemplation`).
 
-STORY: Script a story version of the recap, to be narrated aloud by a soothing female voice:
-no degrees, orbs, or dense numbers (no digits at all). Imagery and feeling, around 140 to 190 words.
+STORY: The astrology "weather" report for the day, scripted to be narrated aloud by a soothing
+female voice. It follows the SAME pattern every day, in this order, one paragraph each:
+(1) the Sun and the Moon: their signs and the houses they light, the Moon's phase (and nakshatra in
+Vedic mode); (2) the houses and where each planet is, one planet at a time, from the closest planet
+to the outer ones (Mercury, Venus, Mars, Jupiter, Saturn, then Uranus, Neptune, Pluto in Western, or
+Rahu and Ketu in Vedic), with what each brings to that area of life and any retrogrades; (3) the five
+key aspects, strongest first, each with what it stirs and how long the influence lasts in words
+("for a few hours this afternoon", "until Saturday", "until late March"); (4) the minor aspects, the
+lighter influences, in a sentence or two; (5) end with ONE single sentence naming the day's most
+beneficial alignment and how to flow with ease and use the natural rhythm of the energy.
+Speak houses as ordinals with their name, for example "your tenth house, Career" (Vedic: "your
+tenth house, Karma, the house of Career"). Weather imagery is welcome but the astrology must stay
+clear. No degrees, orbs or dense numbers (no digits at all). Around 350 to 480 words.
 
 Also write one or two short sentences for each key aspect (`aspect_notes`, titles copied exactly),
 and today's practice: a crystal, a color (with hex), a short breath practice, and one small act.

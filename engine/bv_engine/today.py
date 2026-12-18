@@ -12,6 +12,9 @@ from .profile import BirthData
 from .reading.writer import QUOTES_BY_ID, write_reading
 from .transits import transits_for
 
+# Bump when the written reading changes shape, so cached days are rewritten.
+READING_VERSION = "v2"
+
 CACHE_DIR = Path(os.environ.get("BV_CACHE_DIR", Path(__file__).resolve().parent.parent / "cache"))
 
 
@@ -32,7 +35,7 @@ def today(birth: BirthData, tradition: str = E.WESTERN, date: str | None = None,
         raise ValueError(f"tradition must be one of {E.TRADITIONS}")
     when = reading_moment(birth, date)
     tz = display_zone(birth)
-    cache_file = CACHE_DIR / f"{birth.name.lower()}-{when.date().isoformat()}-{tradition}-{birth.birth_utc():%Y%m%d%H%M}.json"
+    cache_file = CACHE_DIR / f"{birth.name.lower()}-{when.date().isoformat()}-{tradition}-{birth.birth_utc():%Y%m%d%H%M}-{READING_VERSION}.json"
     if use_cache and cache_file.exists():
         return json.loads(cache_file.read_text())
 

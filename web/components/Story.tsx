@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getNarrator, narrate } from "@/lib/narrator";
 
-export function Story({ text, title = "The story of today", listenText = "Listen to today’s story" }: { text: string; title?: string; listenText?: string }) {
+export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather" }: { text: string; title?: string; listenText?: string }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [supported, setSupported] = useState(true);
@@ -80,7 +80,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           <span className="muted" style={{ font: "400 12px var(--body)" }}>Read by {narrator} · <Link href="/settings#narrator">change voice</Link></span>
         </div>
       </div>
-      <p style={{ margin: 0, font: "400 15px/1.7 var(--body)" }}>{text}</p>
+      <p style={{ margin: 0, font: "400 15px/1.7 var(--body)", whiteSpace: "pre-line" }}>{text}</p>
     </section>
   );
 }
