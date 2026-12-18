@@ -20,8 +20,7 @@ export function MoonCard({ r }: { r: TodayReading }) {
       <div style={{ display: "flex", alignItems: "center", gap: 16, position: "relative" }}>
         <MoonIcon fraction={m.illumination} waxing={m.waxing} size={64} magic />
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
-          <p id="mo-h" className="label">Moon today{meaning && <> · {meaning.keyword}</>}</p>
-          <p style={{ margin: 0, font: "600 22px/1.15 var(--display)", color: "var(--cream)" }}>{m.phase}</p>
+          <h2 id="mo-h" aria-label={`Moon today: ${m.phase}`} style={{ margin: 0, font: "600 22px/1.15 var(--display)", color: "var(--cream)" }}>{m.phase}</h2>
           <p style={{ margin: 0, font: "500 14px/1.4 var(--body)", color: "var(--soft)" }}>
             in {m.sign}{house && <> · your {house.house} house</>}
             {m.nakshatra && <> · {m.nakshatra.name}</>}
