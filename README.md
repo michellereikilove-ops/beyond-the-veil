@@ -70,15 +70,15 @@ scored both ways and averaged.
 
 ## Birth data
 
-`engine/profiles/kat.json`. The birth time is local clock time and converted to
-UTC with the IANA time zone database. On 25 Sept 1990 Missouri was on Central
-Daylight Time, so 5:20 PM = 22:20 UTC (Aquarius rising). If the time was really
-Central Standard Time, pick "Standard" under "The clock at birth showed" on the
-birth-data screen (`/welcome/setup`), which saves `"utc_offset": "-06:00"`
-(Pisces rising).
+`engine/profiles/me.json` is a generic sample chart so the app works out of the
+box. Enter your own birth data on the app's birth-data screen
+(`/welcome/setup`). It is saved as `me.local.json` (in the data volume when
+run with Docker), which is gitignored and wins over the sample.
 
-The birth-data screen saves to `engine/profiles/<name>.local.json`, which is
-gitignored and wins over the committed file.
+The birth time is local clock time, converted to UTC with the IANA time zone
+database. If daylight saving was in force on the birth date, the setup screen
+asks whether the clock showed daylight or standard time; standard time saves a
+fixed `utc_offset`.
 
 Times on the Today screen are shown in the profile's time zone; set
 `BV_DISPLAY_TZ` (for example `America/New_York`) to change it.

@@ -56,7 +56,7 @@ def health():
 
 @app.get("/api/today")
 def get_today(
-    profile: str = "kat",
+    profile: str = "me",
     tradition: str = Tradition,
     date: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
     fresh: bool = False,
@@ -65,7 +65,7 @@ def get_today(
 
 
 @app.get("/api/chart")
-def get_chart(profile: str = "kat", tradition: str = Tradition, overlay: bool = False):
+def get_chart(profile: str = "me", tradition: str = Tradition, overlay: bool = False):
     """Natal chart; with overlay=true also today's planets placed in the natal houses."""
     birth = _profile(profile)
     now = reading_moment(birth)
@@ -106,7 +106,7 @@ class ProfileIn(BaseModel):
 
 
 @app.get("/api/profile")
-def get_profile(profile: str = "kat"):
+def get_profile(profile: str = "me"):
     """Your own birth data, with the clock offset that applied at birth."""
     b = _profile(profile)
     d = b.to_dict()
@@ -116,7 +116,7 @@ def get_profile(profile: str = "kat"):
 
 
 @app.put("/api/profile")
-def put_profile(p: ProfileIn, profile: str = Query("kat", pattern=r"^[a-z0-9_-]{1,40}$")):
+def put_profile(p: ProfileIn, profile: str = Query("me", pattern=r"^[a-z0-9_-]{1,40}$")):
     if not p.time_unknown and not p.time:
         raise HTTPException(422, "Give a birth time or tick 'time unknown'")
     birth = BirthData(
@@ -128,7 +128,7 @@ def put_profile(p: ProfileIn, profile: str = Query("kat", pattern=r"^[a-z0-9_-]{
 
 
 @app.get("/api/alerts")
-def get_alerts(profile: str = "kat", tradition: str = Tradition,
+def get_alerts(profile: str = "me", tradition: str = Tradition,
                date: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
     """Notifications that are due on a day (the app applies toggles, quiet hours and the limit)."""
     birth = _profile(profile)
@@ -140,7 +140,7 @@ def get_alerts(profile: str = "kat", tradition: str = Tradition,
 
 
 @app.get("/api/widget")
-def get_widget(profile: str = "kat", tradition: str = Tradition):
+def get_widget(profile: str = "me", tradition: str = Tradition):
     birth = _profile(profile)
     tz = display_zone(birth)
     day = _today_local(birth)
@@ -148,7 +148,7 @@ def get_widget(profile: str = "kat", tradition: str = Tradition):
 
 
 @app.get("/api/guide")
-def get_guide(profile: str = "kat", tradition: str = Tradition):
+def get_guide(profile: str = "me", tradition: str = Tradition):
     """Planet and house reference, with the placements in your chart."""
     return guide(_profile(profile), tradition)
 
@@ -171,7 +171,7 @@ def _month_arg(month: str | None, birth) -> tuple[int, int]:
 
 @app.get("/api/calendar")
 def get_calendar(
-    profile: str = "kat",
+    profile: str = "me",
     tradition: str = Tradition,
     view: str = Query("week", pattern="^(week|month)$"),
     date: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
@@ -202,7 +202,7 @@ def _cached(name: str, build):
 
 @app.get("/api/forecast")
 def get_forecast(
-    profile: str = "kat",
+    profile: str = "me",
     tradition: str = Tradition,
     view: str = Query("month", pattern="^(month|year)$"),
     month: str | None = Query(None, pattern=r"^\d{4}-\d{2}$"),
@@ -293,7 +293,7 @@ def remove_person(pid: str):
 
 
 @app.get("/api/synastry")
-def get_synastry(person: str, profile: str = "kat", tradition: str = Tradition, fresh: bool = False):
+def get_synastry(person: str, profile: str = "me", tradition: str = Tradition, fresh: bool = False):
     me = _profile(profile)
     try:
         other = get_person(person)

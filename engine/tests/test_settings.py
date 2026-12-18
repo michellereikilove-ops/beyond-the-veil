@@ -20,18 +20,18 @@ def test_profile_reports_clock_offset(tmp_path, monkeypatch):
 def test_profile_update_writes_local_override(tmp_path, monkeypatch):
     profiles = tmp_path / "profiles"
     profiles.mkdir()
-    (profiles / "kat.json").write_text((P.PROFILES_DIR / "kat.json").read_text())
+    (profiles / "me.json").write_text((P.PROFILES_DIR / "me.json").read_text())
     monkeypatch.setattr(P, "PROFILES_DIR", profiles)
     monkeypatch.setattr(P, "LOCAL_PROFILES_DIR", profiles)
     c = _client(tmp_path, monkeypatch)
-    body = {"name": "Kat", "date": "1990-09-25", "time": "17:20", "place": "Washington, Missouri, USA",
-            "lat": 38.5581, "lon": -91.0121, "tz": "America/Chicago", "utc_offset": "-06:00"}
+    body = {"name": "Sample", "date": "1992-07-08", "time": "06:45", "place": "Chicago, Illinois, USA",
+            "lat": 41.8781, "lon": -87.6298, "tz": "America/Chicago", "utc_offset": "-06:00"}
     r = c.put("/api/profile", json=body)
     assert r.status_code == 200 and r.json()["offset_used"] == "-06:00"
-    assert (profiles / "kat.local.json").exists()
-    # CST birth time gives Pisces rising.
+    assert (profiles / "me.local.json").exists()
+    # The same clock time read as standard time moves the Ascendant.
     chart = c.get("/api/chart").json()["chart"]
-    assert chart["ascendant"]["sign"] == "Pisces"
+    assert chart["ascendant"]["dms"] == "13°32' Leo"
     assert c.put("/api/profile", json=dict(body, tz="Mars/Olympus")).status_code == 422
     assert c.put("/api/profile", json=dict(body, time=None)).status_code == 422
 

@@ -10,50 +10,53 @@ from bv_engine.reading.writer import QUOTES_BY_ID, NUMBER_RE, build_facts, check
 from bv_engine.today import today
 from bv_engine.transits import transits_for
 
-KAT = load_profile("kat")
+ME = load_profile("me")  # generic sample chart: 8 Jul 1992, 6:45 AM, Chicago
 NOW = datetime(2026, 12, 17, 18, 0, tzinfo=timezone.utc)
 
 
 def test_birth_time_is_daylight_time():
-    assert KAT.birth_utc() == datetime(1990, 9, 25, 22, 20, tzinfo=timezone.utc)
+    assert ME.birth_utc() == datetime(1992, 7, 8, 11, 45, tzinfo=timezone.utc)  # CDT, UTC-5
 
 
 def test_western_natal_matches_mockup_chart():
-    c = natal_chart(KAT, E.WESTERN)
-    assert c["ascendant"]["dms"] == "25°36' Aquarius"
+    c = natal_chart(ME, E.WESTERN)
+    assert c["ascendant"]["dms"] == "1°50' Leo"
     p = {x["key"]: x for x in c["planets"]}
-    assert p["sun"]["dms"] == "2°35' Libra" and p["sun"]["house"] == 7
-    assert p["moon"]["dms"] == "19°58' Sagittarius" and p["moon"]["house"] == 10
-    assert p["pluto"]["house"] == 9 and p["mars"]["house"] == 4
+    assert p["sun"]["dms"] == "16°33' Cancer" and p["sun"]["house"] == 12
+    assert p["moon"]["dms"] == "3°48' Scorpio" and p["moon"]["house"] == 4
+    assert p["saturn"]["dms"] == "17°13' Aquarius" and p["saturn"]["house"] == 7
+    assert p["pluto"]["house"] == 4 and p["mars"]["house"] == 10
 
 
 def test_vedic_natal_and_dasha():
-    c = natal_chart(KAT, E.VEDIC, now=NOW)
-    assert c["lagna"] == "Aquarius" and c["moon_sign"] == "Scorpio" and c["sun_sign"] == "Virgo"
-    assert c["moon_nakshatra"]["name"] == "Jyeshtha"
-    assert c["dasha"]["mahadasha"] == "Sun" and c["dasha"]["antardasha"] == "Mercury"
+    c = natal_chart(ME, E.VEDIC, now=NOW)
+    assert c["lagna"] == "Cancer" and c["moon_sign"] == "Libra" and c["sun_sign"] == "Gemini"
+    assert c["moon_nakshatra"]["name"] == "Swati"
+    assert c["dasha"]["mahadasha"] == "Saturn" and c["dasha"]["antardasha"] == "Mercury"
     assert {p["key"] for p in c["planets"]} >= {"rahu", "ketu"}
 
 
-def test_standard_time_switch_gives_pisces_rising():
-    cst = replace(KAT, utc_offset="-06:00")
-    assert natal_chart(cst, E.WESTERN)["ascendant"]["sign"] == "Pisces"
+def test_standard_time_switch_moves_the_ascendant():
+    # Same clock time read as standard time is an hour later in UTC.
+    cst = replace(ME, utc_offset="-06:00")
+    assert cst.birth_utc() == datetime(1992, 7, 8, 12, 45, tzinfo=timezone.utc)
+    assert natal_chart(cst, E.WESTERN)["ascendant"]["dms"] == "13°32' Leo"
 
 
 def test_transits_houses_and_timing():
-    day = transits_for(KAT, NOW, E.WESTERN)
+    day = transits_for(ME, NOW, E.WESTERN)
     houses = {p["key"]: p["house"] for p in day["planets"]}
-    assert houses["sun"] == "10 Career" and houses["moon"] == "1 Self" and houses["pluto"] == "12 Spirit"
+    assert houses["sun"] == "5 Creativity" and houses["moon"] == "9 Wisdom" and houses["pluto"] == "7 Partnership"
     titles = [a["title"] for a in day["aspects"]]
-    assert "Moon opposite your natal Sun" in titles
-    moon = next(a for a in day["aspects"] if a["title"] == "Moon opposite your natal Sun")
+    assert "Moon trine your natal Ascendant" in titles
+    moon = next(a for a in day["aspects"] if a["title"] == "Moon trine your natal Ascendant")
     assert moon["span"] == "Hours"
-    nep = next(a for a in day["all_aspects"] if a["title"] == "Neptune opposite your natal Sun")
-    assert nep["span"] == "Months" and len(nep["exact_utc"]) >= 1
+    plu = next(a for a in day["all_aspects"] if a["title"] == "Pluto square your natal Moon")
+    assert plu["span"] == "Months" and len(plu["exact_utc"]) >= 1
 
 
 def test_vedic_transits_use_grahas_only():
-    day = transits_for(KAT, NOW, E.VEDIC)
+    day = transits_for(ME, NOW, E.VEDIC)
     assert {p["key"] for p in day["planets"]} == {"sun", "moon", "mars", "mercury", "jupiter", "venus", "saturn", "rahu", "ketu"}
     assert not any(a["transit"] in ("uranus", "neptune", "pluto") for a in day["all_aspects"])
 
@@ -63,7 +66,7 @@ def test_vedic_transits_use_grahas_only():
 def test_template_reading_passes_checks(tradition, date, tmp_path, monkeypatch):
     monkeypatch.setenv("BV_WRITER", "template")
     monkeypatch.setattr("bv_engine.today.CACHE_DIR", tmp_path)
-    r = today(KAT, tradition, date, use_cache=False)
+    r = today(ME, tradition, date, use_cache=False)
     assert r["word"].isupper() and " " not in r["word"]
     assert r["quote"]["id"] in QUOTES_BY_ID
     assert not NUMBER_RE.search(r["story"])
@@ -71,7 +74,7 @@ def test_template_reading_passes_checks(tradition, date, tmp_path, monkeypatch):
 
 
 def test_checks_reject_invented_quote_and_numbers():
-    day = transits_for(KAT, NOW, E.WESTERN)
+    day = transits_for(ME, NOW, E.WESTERN)
     facts = build_facts(day)
     r = template_reading(day, facts)
     bad = r.model_copy(update={"quote_id": "made-up", "story": "The Moon at 1° Aries.", "word": "Two words"})

@@ -9,22 +9,22 @@ from bv_engine.reading.pair import write_pair
 from bv_engine.reading.writer import NUMBER_RE, QUOTES_BY_ID
 from bv_engine.synastry import synastry
 
-KAT = load_profile("kat")
+ME = load_profile("me")
 ALEX = BirthData(name="Alex", date="1988-08-02", time="21:45", place="Austin, Texas, USA",
                  lat=30.2672, lon=-97.7431, tz="America/Chicago")
 
 
 def test_vedic_chart_has_nakshatras_and_lagna():
-    c = natal_chart(KAT, E.VEDIC)
-    assert c["ascendant"]["dms"] == "1°52' Aquarius" and c["ascendant"]["nakshatra"] == "Dhanishta"
+    c = natal_chart(ME, E.VEDIC)
+    assert c["ascendant"]["dms"] == "8°04' Cancer" and c["ascendant"]["nakshatra"] == "Pushya"
     moon = next(p for p in c["planets"] if p["key"] == "moon")
-    assert moon["nakshatra"] == "Jyeshtha"
+    assert moon["nakshatra"] == "Swati"
 
 
 def test_place_search_finds_small_towns_offline():
-    r = search_places("Washington, MO")[0]
-    assert r["label"] == "Washington, Missouri, USA" and r["tz"] == "America/Chicago"
-    assert abs(r["lat"] - KAT.lat) < 0.01 and abs(r["lon"] - KAT.lon) < 0.01
+    r = search_places("Hood River, OR")[0]
+    assert r["label"] == "Hood River, Oregon, USA" and r["tz"] == "America/Los_Angeles"
+    assert abs(r["lat"] - 45.705) < 0.05 and abs(r["lon"] + 121.52) < 0.05
 
 
 def test_ashtakoota_rules():
@@ -38,25 +38,25 @@ def test_ashtakoota_rules():
 
 
 def test_synastry_aspects_overlays_and_score():
-    s = synastry(KAT, ALEX, E.WESTERN)
+    s = synastry(ME, ALEX, E.WESTERN)
     titles = [a["title"] for a in s["aspects"]]
-    assert "Their Moon trine your Moon" in titles
+    assert "Their Sun conjunct your Mercury" in titles
     assert {o["name"] for o in s["overlays"]} >= {"Their Sun", "Their Moon", "Their Venus", "Their Mars"}
-    v = synastry(KAT, ALEX, E.VEDIC)
-    assert v["ashtakoota"]["moon_a"]["nakshatra"] == "Jyeshtha"
+    v = synastry(ME, ALEX, E.VEDIC)
+    assert v["ashtakoota"]["moon_a"]["nakshatra"] == "Swati"
     assert not any("uranus" in (a["their"], a["mine"]) for a in v["aspects"])
 
 
 def test_unknown_birth_time_drops_their_angles():
     t = BirthData(**{**ALEX.__dict__, "time_unknown": True, "time": "12:00"})
-    s = synastry(KAT, t, E.WESTERN)
+    s = synastry(ME, t, E.WESTERN)
     assert not any(a["their"] in ("asc", "mc") for a in s["aspects"])
 
 
 def test_pair_template_reading_passes_checks(monkeypatch):
     monkeypatch.setenv("BV_WRITER", "template")
     for trad in E.TRADITIONS:
-        r, writer = write_pair(synastry(KAT, ALEX, trad), "Alex")
+        r, writer = write_pair(synastry(ME, ALEX, trad), "Alex")
         assert writer == "template" and r.word.isupper() and r.quote_id in QUOTES_BY_ID
         assert not NUMBER_RE.search(r.story)
 
