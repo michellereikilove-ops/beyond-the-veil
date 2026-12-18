@@ -109,9 +109,6 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
         )}
       </section>
 
-      {/* Today's energy + the story of today */}
-      <Story text={r.story} title="Today’s energy" listenText="Listen to today’s astrology weather" intro={r.todays} />
-
       {/* Transits in detail */}
       <Fold id="tr-h" title="Transits in detail" open={open} setOpen={setOpen}>
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -128,6 +125,9 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
               ))}
             </div>
       </Fold>
+
+      {/* Today's energy + the story of today */}
+      <Story text={r.story} title="Today’s energy" listenText="Listen to today’s astrology weather" intro={r.todays} />
 
       {/* Key aspects */}
       <Fold id="ka-h" title="Key aspects" open={openAspects} setOpen={setOpenAspects}>
