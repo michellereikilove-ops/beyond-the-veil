@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
+import { JournalEntries } from "@/components/JournalEntries";
 import { Reflection } from "@/components/Reflection";
 import { WordHero } from "@/components/WordHero";
 import { api } from "@/lib/api";
@@ -9,7 +10,7 @@ import { journalTags } from "@/lib/journalTags";
 import type { TodayReading } from "@/lib/types";
 import { useTradition } from "@/lib/useTradition";
 
-/** Reflect: the day's Word, Quote, contemplation, practice and journal box. */
+/** Reflect: the day's Word, Quote, journal box with contemplation, practice, and past reflections. */
 export default function ReflectPage() {
   // No Western/Vedic switch here (Kat, 2026-12-18): Reflect follows the tradition chosen on Today.
   const [tradition] = useTradition();
@@ -39,19 +40,20 @@ export default function ReflectPage() {
 
 function Body({ r }: { r: TodayReading }) {
   const { tags, keys } = journalTags(r);
+  const [refresh, setRefresh] = useState(0);
+  const [showPast, setShowPast] = useState(false);
+  // Arriving from an old journal link (#past) opens the past reflections.
+  useEffect(() => { if (window.location.hash === "#past") setShowPast(true); }, []);
   return (
     <main className="main">
       <WordHero word={r.word} />
 
-      {/* One journal block: the quote and the contemplation sit with the writing box (Kat, 2026-12-18). */}
-      <Reflection date={`${r.date}`} word={r.word} tags={tags} keys={keys} prompt={r.contemplation} tradition={r.tradition}>
-        <figure style={{ margin: "4px 0 0", display: "flex", flexDirection: "column", gap: 8, textAlign: "center" }}>
-          <blockquote style={{ margin: 0, font: "italic 500 22px/1.3 var(--display)", color: "var(--cream)" }}>“{r.quote.text}”</blockquote>
-          <figcaption style={{ font: "500 12px var(--body)", letterSpacing: ".06em", color: "#c9b58a" }}>
-            {r.quote.author.toUpperCase()} · <cite style={{ fontStyle: "italic" }}>{r.quote.source}</cite>
-          </figcaption>
-        </figure>
-        <div aria-hidden="true" style={{ width: 48, height: 1, margin: "4px auto", background: "rgba(226,182,92,.45)" }} />
+      {/* The quote, out of the box and matching the Word's feel (Kat, 2026-12-18). */}
+      <QuoteHero r={r} />
+
+      {/* Journal block: the contemplation sits with the writing box. */}
+      <Reflection date={`${r.date}`} word={r.word} tags={tags} keys={keys} prompt={r.contemplation} tradition={r.tradition}
+        onSaved={() => setRefresh((n) => n + 1)}>
         <div style={{ display: "flex", flexDirection: "column", gap: 6, textAlign: "center" }}>
           <p className="label" style={{ fontSize: 10 }}>For contemplation</p>
           <p style={{ margin: 0, font: "italic 500 19px/1.4 var(--display)", color: "#c9b58a" }}>{r.contemplation}</p>
@@ -67,6 +69,17 @@ function Body({ r }: { r: TodayReading }) {
         </div>
         <Small label={r.practice.breath_title} text={r.practice.breath} />
         <Small label="Small act" text={r.practice.small_act} />
+      </section>
+
+      {/* Past reflections: the journal lives here now, folded away (Kat, 2026-12-18). */}
+      <section id="past" aria-labelledby="past-h" style={{ display: "flex", flexDirection: "column", gap: 14, scrollMarginTop: 90 }}>
+        <button type="button" onClick={() => setShowPast(!showPast)} aria-expanded={showPast} className="card"
+          style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, padding: "0 18px", cursor: "pointer", textAlign: "left" }}>
+          <span id="past-h" className="label" style={{ fontSize: 13 }}>Past reflections</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="2" aria-hidden="true"
+            style={{ transform: showPast ? "rotate(180deg)" : "none", transition: "transform .2s" }}><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+        {showPast && <JournalEntries refreshKey={refresh} />}
       </section>
     </main>
   );
@@ -91,5 +104,19 @@ function Small({ label, text }: { label: string; text: string }) {
       <div style={{ font: "600 10px var(--body)", letterSpacing: ".12em", textTransform: "uppercase", color: "var(--muted)" }}>{label}</div>
       <p style={{ margin: 0, font: "400 14px/1.6 var(--body)" }}>{text}</p>
     </div>
+  );
+}
+
+/** The day's quote, styled like the Word: label, large gold italic, ornament. */
+function QuoteHero({ r }: { r: TodayReading }) {
+  return (
+    <figure aria-labelledby="q-h" style={{ margin: 0, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 12, padding: "8px 6px 4px" }}>
+      <p id="q-h" className="label">Your quote</p>
+      <blockquote style={{ margin: 0, maxWidth: 560, font: "italic 500 28px/1.3 var(--display)", color: "var(--gold-light)", textShadow: "0 0 24px rgba(226,182,92,.4)" }}>“{r.quote.text}”</blockquote>
+      <figcaption style={{ font: "500 12px var(--body)", letterSpacing: ".1em", color: "#c9b58a" }}>
+        {r.quote.author.toUpperCase()} · <cite style={{ fontStyle: "italic", letterSpacing: ".02em" }}>{r.quote.source}</cite>
+      </figcaption>
+      <svg width="140" height="12" viewBox="0 0 140 12" aria-hidden="true"><path d="M0 6h60M80 6h60" stroke="#e2b65c" strokeWidth="1" /><path d="M70 1l5 5-5 5-5-5z" fill="none" stroke="#e2b65c" /></svg>
+    </figure>
   );
 }

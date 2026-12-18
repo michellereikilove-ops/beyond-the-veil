@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadJournal, saveEntry } from "@/lib/journal";
 
 /** Journal box on Reflect. One entry per day, saved to your login so it shows on every device. */
-export function Reflection({ date, word, tags, keys, prompt, tradition, children }: {
-  date: string; word: string; tags: string[]; keys: string[]; prompt: string; tradition: string; children?: React.ReactNode;
+export function Reflection({ date, word, tags, keys, prompt, tradition, children, onSaved }: {
+  date: string; word: string; tags: string[]; keys: string[]; prompt: string; tradition: string; children?: React.ReactNode; onSaved?: () => void;
 }) {
   const [text, setText] = useState("");
   const [saved, setSaved] = useState(false);
@@ -28,6 +27,7 @@ export function Reflection({ date, word, tags, keys, prompt, tradition, children
     try {
       await saveEntry({ date, word, tags, keys, prompt: prompt.replace(/^Sit with this:\s*/, ""), tradition, text, saved: new Date().toISOString() });
       setSaved(true);
+      onSaved?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -37,7 +37,7 @@ export function Reflection({ date, word, tags, keys, prompt, tradition, children
     <section className="card" aria-labelledby="jo-h" style={{ gap: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
         <p id="jo-h" className="label">Your reflection</p>
-        <Link href="/journal" style={{ font: "500 12px var(--body)" }}>Open journal</Link>
+        <a href="#past" style={{ font: "500 12px var(--body)" }}>Past reflections</a>
       </div>
       {children}
       <label style={{ display: "flex", flexDirection: "column", gap: 6, font: "400 12px var(--body)", color: "var(--muted)" }}>

@@ -23,9 +23,8 @@ const TABS: { name: string; href: string }[] = [
   { name: "Forecast", href: "/forecast" },
   { name: "Guide", href: "/guide" },
 ];
-/** Journal and Settings sit at the end of the menu, after Guide (Kat, 2026-12-18). */
+/** Settings sits at the end of the menu, after Guide; the journal lives on Reflect (Kat, 2026-12-18). */
 const EXTRAS: { name: string; href: string }[] = [
-  { name: "Journal", href: "/journal" },
   { name: "Settings", href: "/settings" },
 ];
 
