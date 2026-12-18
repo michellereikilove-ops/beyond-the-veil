@@ -23,6 +23,7 @@ from .places import search_places
 from .profile import BirthData, load_profile, save_profile
 from .reading.pair import write_pair
 from .reading.writer import QUOTES_BY_ID, has_claude_credentials
+from .skycard import sky_card
 from .synastry import synastry
 from .today import CACHE_DIR, display_zone, reading_moment, today
 from .transits import transits_for
@@ -229,6 +230,21 @@ def get_widget(profile: str = "me", tradition: str = Tradition):
     tz = display_zone(birth)
     day = _today_local(birth)
     return widget_for(birth, tradition, tz, day, today(birth, tradition, day.isoformat()))
+
+
+@app.get("/api/sky-card")
+def get_sky_card(
+    profile: str = "me",
+    tradition: str = Tradition,
+    date: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$"),
+):
+    """The shareable daily sky card: the day for everyone, nothing from anyone's chart.
+    The profile only sets which local day is today."""
+    birth = _profile(profile)
+    day = date_cls.fromisoformat(date) if date else _today_local(birth)
+    if not (1801 <= day.year <= 2398):
+        raise HTTPException(422, "date out of range")
+    return sky_card(day, display_zone(birth), tradition)
 
 
 @app.get("/api/guide")
