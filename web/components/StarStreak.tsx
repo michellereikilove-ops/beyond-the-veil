@@ -27,7 +27,7 @@ export function StarStreak({ today, refreshKey = 0 }: { today: string; refreshKe
 
   return (
     <section aria-labelledby="st-h" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, textAlign: "center" }}>
-      <p id="st-h" className="rf-title">Your constellation</p>
+      <p id="st-h" className="sr-only">Your constellation</p>
       <svg viewBox="0 0 320 44" style={{ width: "100%", maxWidth: 420, height: 56, overflow: "visible" }}
         role="img" aria-label={`You reflected on ${lit.filter(Boolean).length} of the last ${DAYS} days.`}>
         {pts.slice(1).map((p, i) => lit[i] && lit[i + 1] && (

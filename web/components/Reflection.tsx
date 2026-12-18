@@ -67,8 +67,8 @@ export function Reflection({ date, word, tags, keys, prompt, tradition, children
   const canSave = Boolean(text.trim() || eveningText.trim() || mood);
 
   return (
-    <section aria-labelledby="jo-h" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <p id="jo-h" className="rf-title">{evening ? "Evening close" : "Your reflection"}</p>
+    <section aria-labelledby="jo-h">
+      <p id="jo-h" className="sr-only">{evening ? "Evening close" : "Your reflection"}</p>
       <div className="card" style={{ gap: 16 }}>
         {/* Energy check-in: the four elements, two energies each. */}
         <div role="group" aria-labelledby="mood-h" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>

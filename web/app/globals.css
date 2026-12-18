@@ -289,11 +289,11 @@ button.tl-item[aria-pressed="true"] { border-color: rgba(226,182,92,.5); backgro
 @keyframes bv-orbit { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .halo.playing::after { animation: none; } }
 
-/* Reflect (Kat, 2026-12-18): one title style and one even rhythm for every section. */
-.main.reflect { gap: 44px; }
+/* Reflect (Kat, 2026-12-18): no section titles; sections part by space alone. Only the Past reflections fold keeps a light title. */
+.main.reflect { gap: 48px; }
 .rf-title {
   margin: 0; display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%;
-  font: 600 11px/1.2 var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--gold);
+  font: 600 10px/1.2 var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
 }
 .rf-title::before, .rf-title::after {
   content: ""; flex: 0 1 46px; height: 1px; background: linear-gradient(90deg, transparent, rgba(226,182,92,.55));

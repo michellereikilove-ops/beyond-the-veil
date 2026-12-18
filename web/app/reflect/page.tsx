@@ -12,7 +12,7 @@ import type { TodayReading } from "@/lib/types";
 import { useTradition } from "@/lib/useTradition";
 
 /** Reflect, kept minimal (Kat, 2026-12-18): Word, Quote, journal box, past reflections, constellation.
- * Every section opens with the same centered title so the page has one rhythm. */
+ * No section titles (Kat: they felt heavy and redundant); sections part by space. */
 export default function ReflectPage() {
   // No Western/Vedic switch here (Kat, 2026-12-18): Reflect follows the tradition chosen on Today.
   const [tradition] = useTradition();
@@ -91,7 +91,7 @@ function Body({ r }: { r: TodayReading }) {
 function QuoteHero({ r }: { r: TodayReading }) {
   return (
     <figure aria-labelledby="q-h" style={{ margin: 0, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 14, padding: "0 6px" }}>
-      <p id="q-h" className="rf-title">Your quote</p>
+      <p id="q-h" className="sr-only">Your quote</p>
       <blockquote style={{ margin: 0, maxWidth: 560, font: "italic 500 28px/1.3 var(--display)", color: "var(--gold-light)", textShadow: "0 0 24px rgba(226,182,92,.4)" }}>“{r.quote.text}”</blockquote>
       <figcaption style={{ font: "500 12px var(--body)", letterSpacing: ".1em", color: "#c9b58a" }}>
         {r.quote.author.toUpperCase()} · <cite style={{ fontStyle: "italic", letterSpacing: ".02em" }}>{r.quote.source}</cite>
