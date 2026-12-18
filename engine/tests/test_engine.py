@@ -106,3 +106,16 @@ def test_quote_library_is_short_and_sourced():
     for q in QUOTES_BY_ID.values():
         assert len(q["text"]) <= 125, q["id"]
         assert q["author"] and q["source"], q["id"]
+
+
+def test_story_is_weather_report_of_houses_and_influences():
+    from bv_engine.profile import BirthData
+    from bv_engine.today import today
+    from bv_engine.reading.writer import NUMBER_RE
+    b = BirthData(name="Wx", date="1990-09-25", time="17:20", place="Test", lat=38.5581, lon=-91.0121, tz="America/Chicago")
+    for tradition in ("western", "vedic"):
+        r = today(b, tradition, "2026-12-18", use_cache=False)
+        s = r["story"]
+        assert s.startswith("Here is your astrology weather")
+        assert "house" in s and "Now the influences" in s
+        assert not NUMBER_RE.search(s)
