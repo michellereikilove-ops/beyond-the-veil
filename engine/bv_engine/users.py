@@ -90,6 +90,32 @@ def add_member(name: str, password: str) -> dict:
     return _public(member)
 
 
+def get_invite() -> str | None:
+    return _load().get("invite") or None
+
+
+def set_invite(code: str | None) -> None:
+    """The code people type on the sign-up page to make their own login. None closes sign-up."""
+    with _lock:
+        data = _load()
+        data["invite"] = code or None
+        _save(data)
+
+
+class SignupError(ValueError):
+    pass
+
+
+def sign_up(name: str, password: str, code: str) -> dict:
+    invite = get_invite()
+    if not invite or not hmac.compare_digest(code.strip().lower(), invite.lower()):
+        raise SignupError("That invite code didn’t match")
+    if find(slug_for(name)):
+        raise SignupError("That name is taken. Try adding your last initial")
+    add_member(name, password)
+    return verify(name, password)
+
+
 def remove_member(slug: str) -> bool:
     """Removes the sign-in only. Their birth data and people stay on disk, so adding the
     same name again brings them back."""

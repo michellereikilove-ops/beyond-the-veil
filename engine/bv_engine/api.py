@@ -77,6 +77,36 @@ def verify_member(c: Credentials):
     return found
 
 
+class SignupIn(MemberIn):
+    code: str = Field(min_length=1, max_length=60)
+
+
+@app.post("/api/internal/signup", status_code=201)
+def sign_up(s: SignupIn):
+    """Called by the web app's sign-up route only. Needs the owner's invite code."""
+    try:
+        return users.sign_up(s.name, s.password, s.code)
+    except users.SignupError as e:
+        raise HTTPException(400, str(e))
+
+
+class InviteIn(BaseModel):
+    code: str | None = Field(default=None, min_length=6, max_length=60)
+
+
+@app.get("/api/users/invite")
+def get_invite():
+    _owner_only()
+    return {"code": users.get_invite()}
+
+
+@app.put("/api/users/invite")
+def put_invite(i: InviteIn):
+    _owner_only()
+    users.set_invite(i.code.strip() if i.code else None)
+    return {"code": users.get_invite()}
+
+
 @app.get("/api/me")
 def who_am_i():
     slug, is_owner, signed_in = users.current.get()
