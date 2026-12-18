@@ -116,6 +116,26 @@ stations and ingresses, Mercury retrograde periods, and in Vedic mode the dasha 
 that begin. The theme word and overview paragraph are written by Claude when a key is set,
 otherwise by the template writer. Forecasts are cached in `engine/cache/`.
 
+## Run it on your own computer (Windows, Mac or Linux)
+
+Needs Docker Desktop. In PowerShell:
+
+```powershell
+mkdir $HOME\BeyondTheVeil; cd $HOME\BeyondTheVeil
+curl.exe -L -o docker-compose.yml https://raw.githubusercontent.com/michellereikilove-ops/beyond-the-veil/main/home/docker-compose.yml
+curl.exe -L -o .env https://raw.githubusercontent.com/michellereikilove-ops/beyond-the-veil/main/home/.env.example
+notepad .env      # add your ANTHROPIC_API_KEY and a password, then save
+docker compose up -d --build
+```
+
+Open http://localhost:3000. The first build takes several minutes. To update
+to the latest version later, run `docker compose up -d --build` again in that
+folder. Birth-data changes, people and cached readings live in the `bv-data`
+Docker volume, so they survive updates. `.env` stays on your computer.
+
+The app only listens on this computer (`127.0.0.1`). With `BV_PASSWORD` set,
+every page asks for the password once per browser.
+
 ## Journal, notifications, widgets, narrator
 
 - **Journal** (`/journal`): reflections written on Today are saved in this

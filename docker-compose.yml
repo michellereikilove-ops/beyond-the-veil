@@ -1,0 +1,14 @@
+# Build from this checkout (for development). To just run the app, use home/docker-compose.yml.
+# Put your settings in a file named .env next to this one
+# (see .env.example), then run:  docker compose up -d --build
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file: .env
+    volumes:
+      - bv-data:/data
+volumes:
+  bv-data:

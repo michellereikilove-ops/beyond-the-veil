@@ -1,0 +1,15 @@
+# BEYONDtheVEIL on your own computer.
+# Put this file and your .env in one folder, then run:  docker compose up -d --build
+# Docker downloads the latest app from GitHub and builds it; your data stays in the bv-data volume.
+services:
+  app:
+    build: https://github.com/michellereikilove-ops/beyond-the-veil.git#main
+    image: beyond-the-veil:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"   # only this computer; phone access comes later through Tailscale
+    env_file: .env
+    volumes:
+      - bv-data:/data
+volumes:
+  bv-data:

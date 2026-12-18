@@ -22,6 +22,7 @@ def test_profile_update_writes_local_override(tmp_path, monkeypatch):
     profiles.mkdir()
     (profiles / "kat.json").write_text((P.PROFILES_DIR / "kat.json").read_text())
     monkeypatch.setattr(P, "PROFILES_DIR", profiles)
+    monkeypatch.setattr(P, "LOCAL_PROFILES_DIR", profiles)
     c = _client(tmp_path, monkeypatch)
     body = {"name": "Kat", "date": "1990-09-25", "time": "17:20", "place": "Washington, Missouri, USA",
             "lat": 38.5581, "lon": -91.0121, "tz": "America/Chicago", "utc_offset": "-06:00"}

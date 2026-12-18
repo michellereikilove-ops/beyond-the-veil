@@ -1,0 +1,13 @@
+.git
+.venv
+**/node_modules
+web/.next
+engine/cache
+engine/people
+engine/ephe/*.se1
+engine/profiles/*.local.json
+**/__pycache__
+**/.pytest_cache
+.env
+*.env
+*.log
