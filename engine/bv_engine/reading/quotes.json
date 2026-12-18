@@ -1,0 +1,355 @@
+{
+ "$comment": "Verified quote library. Kat's rule: quotes are never invented. The writer may only pick a quote by id from this list, and code rejects any other. Add a quote only with its exact wording and a checkable source. Translations name the translator. Keep quotes short (one line, about 120 characters at most).",
+ "quotes": [
+  {
+   "id": "oliver-attention",
+   "text": "Attention is the beginning of devotion.",
+   "author": "Mary Oliver",
+   "source": "Upstream",
+   "tags": [
+    "attention",
+    "presence",
+    "body",
+    "spirit"
+   ]
+  },
+  {
+   "id": "oliver-wild-precious",
+   "text": "Tell me, what is it you plan to do with your one wild and precious life?",
+   "author": "Mary Oliver",
+   "source": "The Summer Day",
+   "tags": [
+    "purpose",
+    "self",
+    "beginnings",
+    "freedom"
+   ]
+  },
+  {
+   "id": "oliver-soft-animal",
+   "text": "You only have to let the soft animal of your body love what it loves.",
+   "author": "Mary Oliver",
+   "source": "Wild Geese",
+   "tags": [
+    "body",
+    "heart",
+    "self",
+    "love",
+    "release"
+   ]
+  },
+  {
+   "id": "oliver-instructions",
+   "text": "Pay attention. Be astonished. Tell about it.",
+   "author": "Mary Oliver",
+   "source": "Sometimes",
+   "tags": [
+    "attention",
+    "wonder",
+    "voice",
+    "communication"
+   ]
+  },
+  {
+   "id": "rilke-questions",
+   "text": "Be patient toward all that is unsolved in your heart and try to love the questions themselves.",
+   "author": "Rainer Maria Rilke",
+   "source": "Letters to a Young Poet, tr. M. D. Herter Norton",
+   "tags": [
+    "patience",
+    "heart",
+    "dreams",
+    "trust"
+   ]
+  },
+  {
+   "id": "rilke-no-feeling-final",
+   "text": "Let everything happen to you: beauty and terror. Just keep going. No feeling is final.",
+   "author": "Rainer Maria Rilke",
+   "source": "Book of Hours, tr. Anita Barrows and Joanna Macy",
+   "tags": [
+    "courage",
+    "change",
+    "feeling",
+    "trust",
+    "release"
+   ]
+  },
+  {
+   "id": "rilke-dragons",
+   "text": "Perhaps all the dragons in our lives are princesses who are only waiting to see us act, just once, with beauty and courage.",
+   "author": "Rainer Maria Rilke",
+   "source": "Letters to a Young Poet, tr. M. D. Herter Norton",
+   "tags": [
+    "courage",
+    "depth",
+    "change",
+    "action"
+   ]
+  },
+  {
+   "id": "thoreau-deliberately",
+   "text": "I went to the woods because I wished to live deliberately.",
+   "author": "Henry David Thoreau",
+   "source": "Walden",
+   "tags": [
+    "presence",
+    "structure",
+    "purpose",
+    "rest"
+   ]
+  },
+  {
+   "id": "thoreau-heaven-feet",
+   "text": "Heaven is under our feet as well as over our heads.",
+   "author": "Henry David Thoreau",
+   "source": "Walden",
+   "tags": [
+    "body",
+    "spirit",
+    "home",
+    "presence"
+   ]
+  },
+  {
+   "id": "emerson-trust-thyself",
+   "text": "Trust thyself: every heart vibrates to that iron string.",
+   "author": "Ralph Waldo Emerson",
+   "source": "Self-Reliance",
+   "tags": [
+    "self",
+    "trust",
+    "courage",
+    "purpose"
+   ]
+  },
+  {
+   "id": "whitman-multitudes",
+   "text": "I am large, I contain multitudes.",
+   "author": "Walt Whitman",
+   "source": "Song of Myself",
+   "tags": [
+    "self",
+    "change",
+    "freedom",
+    "depth"
+   ]
+  },
+  {
+   "id": "whitman-celebrate",
+   "text": "I celebrate myself, and sing myself.",
+   "author": "Walt Whitman",
+   "source": "Song of Myself",
+   "tags": [
+    "self",
+    "joy",
+    "voice",
+    "body"
+   ]
+  },
+  {
+   "id": "shakespeare-own-self",
+   "text": "This above all: to thine own self be true.",
+   "author": "William Shakespeare",
+   "source": "Hamlet",
+   "tags": [
+    "self",
+    "structure",
+    "purpose",
+    "relationship"
+   ]
+  },
+  {
+   "id": "ecclesiastes-season",
+   "text": "To every thing there is a season, and a time to every purpose under the heaven.",
+   "author": "Ecclesiastes 3:1",
+   "source": "King James Bible",
+   "tags": [
+    "patience",
+    "change",
+    "structure",
+    "trust"
+   ]
+  },
+  {
+   "id": "dickinson-hope",
+   "text": "“Hope” is the thing with feathers – That perches in the soul –",
+   "author": "Emily Dickinson",
+   "source": "Poem 254 (\"Hope\" is the thing with feathers)",
+   "tags": [
+    "hope",
+    "spirit",
+    "growth",
+    "trust"
+   ]
+  },
+  {
+   "id": "dickinson-possibility",
+   "text": "I dwell in Possibility.",
+   "author": "Emily Dickinson",
+   "source": "Poem 657",
+   "tags": [
+    "growth",
+    "freedom",
+    "dreams",
+    "home"
+   ]
+  },
+  {
+   "id": "weil-attention",
+   "text": "Attention is the rarest and purest form of generosity.",
+   "author": "Simone Weil",
+   "source": "Letter to Joë Bousquet, 1942",
+   "tags": [
+    "attention",
+    "relationship",
+    "love",
+    "presence"
+   ]
+  },
+  {
+   "id": "jung-looks-inside",
+   "text": "Who looks outside, dreams; who looks inside, awakes.",
+   "author": "C. G. Jung",
+   "source": "Letter to Fanny Bowditch, 1916",
+   "tags": [
+    "self",
+    "depth",
+    "dreams",
+    "spirit"
+   ]
+  },
+  {
+   "id": "laotzu-knowing-yourself",
+   "text": "Knowing others is intelligence; knowing yourself is true wisdom.",
+   "author": "Lao Tzu",
+   "source": "Tao Te Ching, ch. 33, tr. Stephen Mitchell",
+   "tags": [
+    "self",
+    "depth",
+    "wisdom",
+    "relationship"
+   ]
+  },
+  {
+   "id": "laotzu-single-step",
+   "text": "A journey of a thousand miles begins with a single step.",
+   "author": "Lao Tzu",
+   "source": "Tao Te Ching, ch. 64",
+   "tags": [
+    "beginnings",
+    "patience",
+    "action",
+    "structure"
+   ]
+  },
+  {
+   "id": "gibran-shell",
+   "text": "Your pain is the breaking of the shell that encloses your understanding.",
+   "author": "Kahlil Gibran",
+   "source": "The Prophet",
+   "tags": [
+    "change",
+    "depth",
+    "growth",
+    "release"
+   ]
+  },
+  {
+   "id": "gibran-work-love",
+   "text": "Work is love made visible.",
+   "author": "Kahlil Gibran",
+   "source": "The Prophet",
+   "tags": [
+    "work",
+    "love",
+    "purpose",
+    "action"
+   ]
+  },
+  {
+   "id": "berry-wild-things",
+   "text": "I come into the peace of wild things.",
+   "author": "Wendell Berry",
+   "source": "The Peace of Wild Things",
+   "tags": [
+    "rest",
+    "presence",
+    "spirit",
+    "body"
+   ]
+  },
+  {
+   "id": "eliot-still-point",
+   "text": "At the still point of the turning world.",
+   "author": "T. S. Eliot",
+   "source": "Burnt Norton, Four Quartets",
+   "tags": [
+    "presence",
+    "rest",
+    "spirit",
+    "attention"
+   ]
+  },
+  {
+   "id": "lorde-self-preservation",
+   "text": "Caring for myself is not self-indulgence, it is self-preservation, and that is an act of political warfare.",
+   "author": "Audre Lorde",
+   "source": "A Burst of Light",
+   "tags": [
+    "body",
+    "self",
+    "rest",
+    "courage"
+   ]
+  },
+  {
+   "id": "frost-through",
+   "text": "The best way out is always through.",
+   "author": "Robert Frost",
+   "source": "A Servant to Servants",
+   "tags": [
+    "courage",
+    "structure",
+    "action",
+    "change"
+   ]
+  },
+  {
+   "id": "plath-i-am",
+   "text": "I took a deep breath and listened to the old brag of my heart. I am, I am, I am.",
+   "author": "Sylvia Plath",
+   "source": "The Bell Jar",
+   "tags": [
+    "body",
+    "self",
+    "heart",
+    "presence"
+   ]
+  },
+  {
+   "id": "nin-courage",
+   "text": "Life shrinks or expands in proportion to one's courage.",
+   "author": "Anaïs Nin",
+   "source": "The Diary of Anaïs Nin, Vol. 3",
+   "tags": [
+    "courage",
+    "growth",
+    "freedom",
+    "action"
+   ]
+  },
+  {
+   "id": "kabatzinn-there-you-are",
+   "text": "Wherever you go, there you are.",
+   "author": "Jon Kabat-Zinn",
+   "source": "Wherever You Go, There You Are",
+   "tags": [
+    "presence",
+    "self",
+    "attention",
+    "home"
+   ]
+  }
+ ]
+}
