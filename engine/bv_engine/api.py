@@ -7,7 +7,7 @@ import json
 from datetime import date as date_cls, datetime, timezone
 from zoneinfo import available_timezones
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Path, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
@@ -26,7 +26,7 @@ from .reading.writer import QUOTES_BY_ID, has_claude_credentials
 from .synastry import synastry
 from .today import CACHE_DIR, display_zone, reading_moment, today
 from .transits import transits_for
-from . import users
+from . import journal, users
 
 app = FastAPI(title="BEYONDtheVEIL engine", version="0.1.0")
 app.add_middleware(
@@ -75,6 +75,36 @@ def verify_member(c: Credentials):
     if not found:
         raise HTTPException(401, "No match")
     return found
+
+
+class SignupIn(MemberIn):
+    code: str = Field(min_length=1, max_length=60)
+
+
+@app.post("/api/internal/signup", status_code=201)
+def sign_up(s: SignupIn):
+    """Called by the web app's sign-up route only. Needs the owner's invite code."""
+    try:
+        return users.sign_up(s.name, s.password, s.code)
+    except users.SignupError as e:
+        raise HTTPException(400, str(e))
+
+
+class InviteIn(BaseModel):
+    code: str | None = Field(default=None, min_length=6, max_length=60)
+
+
+@app.get("/api/users/invite")
+def get_invite():
+    _owner_only()
+    return {"code": users.get_invite()}
+
+
+@app.put("/api/users/invite")
+def put_invite(i: InviteIn):
+    _owner_only()
+    users.set_invite(i.code.strip() if i.code else None)
+    return {"code": users.get_invite()}
 
 
 @app.get("/api/me")
@@ -279,6 +309,42 @@ def get_forecast(
     if fresh:
         (CACHE_DIR / name).unlink(missing_ok=True)
     return _cached(name, build)
+
+
+# --- journal (per person, on the server) -----------------------------------
+
+class JournalIn(BaseModel):
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    word: str = Field(default="", max_length=60)
+    tags: list[str] = Field(default_factory=list, max_length=40)
+    keys: list[str] | None = Field(default=None, max_length=40)
+    prompt: str | None = Field(default=None, max_length=600)
+    tradition: str | None = Field(default=None, max_length=20)
+    text: str = Field(max_length=20000)
+    saved: str = Field(max_length=40)
+
+
+@app.get("/api/journal")
+def get_journal():
+    return {"entries": journal.load()}
+
+
+@app.put("/api/journal/{day}")
+def put_journal(day: str, e: JournalIn):
+    if day != e.date:
+        raise HTTPException(400, "date mismatch")
+    journal.put(e.model_dump(exclude_none=True))
+    return {"ok": True}
+
+
+@app.post("/api/journal/import")
+def import_journal(entries: list[JournalIn] = Body(max_length=5000)):
+    return {"added": journal.merge([e.model_dump(exclude_none=True) for e in entries])}
+
+
+@app.delete("/api/journal/{day}", status_code=204)
+def delete_journal(day: str = Path(pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    journal.delete(day)
 
 
 # --- places and people (synastry) -------------------------------------------

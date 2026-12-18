@@ -61,3 +61,41 @@ def test_no_headers_means_owner(tmp_path, monkeypatch):
     assert c.get("/api/me").json()["owner"] is True
     assert c.get("/api/me", headers={"x-bv-user": "me", "x-bv-stamp": "forged"}).status_code == 401
     assert c.put("/api/profile", json=dict(BIRTH, name="../x"), headers=OWNER).status_code == 422
+
+
+def test_sign_up_needs_the_invite_code(tmp_path, monkeypatch):
+    c = _client(tmp_path, monkeypatch)
+    me = {"name": "Robin", "password": "moonlight", "code": "starlight"}
+    assert c.post("/api/internal/signup", json=me).status_code == 400  # sign-up closed until a code is set
+    assert c.put("/api/users/invite", json={"code": "Starlight"}, headers=OWNER).json() == {"code": "Starlight"}
+    assert c.post("/api/internal/signup", json=dict(me, code="wrong!")).status_code == 400
+    r = c.post("/api/internal/signup", json=me)
+    assert r.status_code == 201 and r.json()["slug"] == "u-robin"
+    assert c.get("/api/me", headers={"x-bv-user": "u-robin", "x-bv-stamp": r.json()["stamp"]}).json()["name"] == "Robin"
+    # The same name can't be taken over by signing up again.
+    assert "taken" in c.post("/api/internal/signup", json=dict(me, password="other1")).json()["detail"]
+    assert c.get("/api/users/invite", headers={"x-bv-user": "u-robin", "x-bv-stamp": r.json()["stamp"]}).status_code == 403
+    c.put("/api/users/invite", json={"code": None}, headers=OWNER)
+    assert c.post("/api/internal/signup", json=dict(me, name="Sam")).status_code == 400
+
+
+def test_journal_is_per_person_and_follows_the_login(tmp_path, monkeypatch):
+    from bv_engine import journal
+    monkeypatch.setattr(journal, "JOURNAL_DIR", tmp_path / "journal")
+    c = _client(tmp_path, monkeypatch)
+    c.post("/api/users", json={"name": "Robin", "password": "moonlight"}, headers=OWNER)
+    v = users.verify("Robin", "moonlight")
+    robin = {"x-bv-user": v["slug"], "x-bv-stamp": v["stamp"]}
+    e = {"date": "2026-12-18", "word": "Embrace", "tags": ["Full Moon"], "text": "Felt calm", "saved": "2026-12-18T10:00:00Z"}
+    assert c.put("/api/journal/2026-12-18", json=e, headers=OWNER).status_code == 200
+    assert c.get("/api/journal", headers=OWNER).json()["entries"]["2026-12-18"]["text"] == "Felt calm"
+    assert c.get("/api/journal", headers=robin).json()["entries"] == {}
+    # Copying a device's older entries in keeps the newer one for the same day.
+    old = dict(e, text="older", saved="2026-12-01T00:00:00Z")
+    other = dict(e, date="2026-12-10", text="ten")
+    assert c.post("/api/journal/import", json=[old, other], headers=OWNER).json() == {"added": 1}
+    entries = c.get("/api/journal", headers=OWNER).json()["entries"]
+    assert entries["2026-12-18"]["text"] == "Felt calm" and entries["2026-12-10"]["text"] == "ten"
+    assert c.delete("/api/journal/2026-12-10", headers=OWNER).status_code == 204
+    assert c.delete("/api/journal/..%2Fx", headers=OWNER).status_code in (404, 422)
+    assert list(c.get("/api/journal", headers=OWNER).json()["entries"]) == ["2026-12-18"]

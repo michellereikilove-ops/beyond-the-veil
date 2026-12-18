@@ -24,6 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </label>
         {error && <p role="alert" style={{ margin: 0, color: "#f0a0a0", font: "500 13px var(--body)" }}>That name and password didn’t match.</p>}
         <button type="submit" className="btn-gold">Enter</button>
+        <a href={`/signup?next=${encodeURIComponent(safeNext(next))}`} style={{ font: "500 13px var(--body)", color: "var(--gold)" }}>New here? Create your login</a>
       </form>
     </main>
   );

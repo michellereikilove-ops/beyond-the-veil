@@ -97,7 +97,7 @@ export default function SetupPage() {
           <p className="label" style={{ marginTop: 10 }}>Your birth chart</p>
           <h1 style={{ margin: 0, font: "600 30px/1.1 var(--display)", color: "var(--cream)" }}>Let’s map your sky</h1>
           <p style={{ margin: 0, font: "400 14px/1.5 var(--body)", color: "var(--muted)" }}>
-            Your birth moment sets the wheel. It stays on this device and your own engine.
+            Your birth moment sets the wheel. It stays private to you, on your own app.
           </p>
         </header>
 
