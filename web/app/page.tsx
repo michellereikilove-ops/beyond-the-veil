@@ -7,7 +7,7 @@ import { TodayActions } from "@/components/TodayActions";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
 import { MoonCard } from "@/components/MoonCard";
 import { Story } from "@/components/Story";
-import { glyph } from "@/lib/glyph";
+import { glyph, SIGN_GLYPH } from "@/lib/glyph";
 import { api, fmtMonth } from "@/lib/api";
 import type { TodayReading } from "@/lib/types";
 import { useTradition } from "@/lib/useTradition";
@@ -155,10 +155,6 @@ function aspectLines(r: TodayReading): WheelLine[] {
 
 
 
-const SIGN_GLYPH: Record<string, string> = {
-  Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋", Leo: "♌", Virgo: "♍",
-  Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑", Aquarius: "♒", Pisces: "♓",
-};
 
 /** Planets grouped by the house they stand in, houses in order: easy to skim. */
 function HouseGrid({ transits }: { transits: TodayReading["transits"] }) {

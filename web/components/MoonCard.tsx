@@ -1,4 +1,5 @@
 import { Constellation, MoonIcon } from "@/components/MoonIcon";
+import { glyph, SIGN_GLYPH } from "@/lib/glyph";
 import { PHASE_MEANING } from "@/lib/moonPhase";
 import type { TodayReading } from "@/lib/types";
 
@@ -21,10 +22,11 @@ export function MoonCard({ r }: { r: TodayReading }) {
         <MoonIcon fraction={m.illumination} waxing={m.waxing} size={64} magic />
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           <h2 id="mo-h" aria-label={`Moon today: ${m.phase}`} style={{ margin: 0, font: "600 22px/1.15 var(--display)", color: "var(--cream)" }}>{m.phase}</h2>
-          <p style={{ margin: 0, font: "500 14px/1.4 var(--body)", color: "var(--soft)" }}>
-            in {m.sign}{house && <> · your {house.house} house</>}
-            {m.nakshatra && <> · {m.nakshatra.name}</>}
-          </p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            <Chip label="Sign"><span aria-hidden="true" style={{ color: "#8fd6d2", marginRight: 5 }}>{glyph(SIGN_GLYPH[m.sign] ?? "")}</span>{m.sign}</Chip>
+            {house && <Chip label="House"><b style={{ color: "var(--gold-light)", marginRight: 5 }}>{house.house_number}</b>{house.house.split(" ").slice(1).join(" ")}</Chip>}
+            {m.nakshatra && <Chip label="Nakshatra">{m.nakshatra.name}</Chip>}
+          </div>
         </div>
       </div>
 
@@ -55,6 +57,15 @@ export function MoonCard({ r }: { r: TodayReading }) {
         </p>
       )}
     </section>
+  );
+}
+
+function Chip({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <span title={label} style={{ display: "inline-flex", alignItems: "center", padding: "4px 10px", borderRadius: 999,
+      border: "1px solid rgba(226,182,92,.3)", background: "rgba(6,11,22,.5)", font: "500 13px var(--body)", color: "var(--cream)", whiteSpace: "nowrap" }}>
+      {children}
+    </span>
   );
 }
 
