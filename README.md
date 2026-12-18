@@ -118,23 +118,29 @@ otherwise by the template writer. Forecasts are cached in `engine/cache/`.
 
 ## Run it on your own computer (Windows, Mac or Linux)
 
-Needs Docker Desktop. In PowerShell:
+Needs Docker Desktop and Git. The repository is private, so Git signs you in
+to GitHub in the browser the first time. In PowerShell:
 
 ```powershell
-mkdir $HOME\BeyondTheVeil; cd $HOME\BeyondTheVeil
-curl.exe -L -o docker-compose.yml https://raw.githubusercontent.com/michellereikilove-ops/beyond-the-veil/main/home/docker-compose.yml
-curl.exe -L -o .env https://raw.githubusercontent.com/michellereikilove-ops/beyond-the-veil/main/home/.env.example
+winget install --id Git.Git -e     # skip if Git is already installed; then reopen PowerShell
+cd $HOME
+git clone https://github.com/michellereikilove-ops/beyond-the-veil.git
+cd beyond-the-veil
+copy .env.example .env
 notepad .env      # add your ANTHROPIC_API_KEY and a password, then save
 docker compose up -d --build
 ```
 
 Open http://localhost:3000. The first build takes several minutes. To update
-to the latest version later, run `docker compose up -d --build` again in that
-folder. Birth-data changes, people and cached readings live in the `bv-data`
-Docker volume, so they survive updates. `.env` stays on your computer.
+later: `git pull` then `docker compose up -d --build` in that folder.
+Birth-data changes, people and cached readings live in a Docker volume, so
+they survive updates. `.env` is gitignored and stays on your computer.
 
 The app only listens on this computer (`127.0.0.1`). With `BV_PASSWORD` set,
 every page asks for the password once per browser.
+
+(`home/docker-compose.yml` builds straight from GitHub without a clone; it
+only works while the repository is public.)
 
 ## Journal, notifications, widgets, narrator
 
