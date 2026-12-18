@@ -176,6 +176,12 @@ Google Cloud account with billing turned on (a card on file) and a project.
 
 To update later: `cd beyond-the-veil && git pull && bash deploy/cloudrun.sh`.
 
+**Automatic updates (optional, one time):** in Cloud Shell run
+`cd ~/beyond-the-veil && git pull && bash deploy/setup-autodeploy.sh`. After that,
+every merge of app code to `main` redeploys through the GitHub Actions workflow
+`.github/workflows/deploy.yml` (Workload Identity Federation, no stored keys;
+builds count against Cloud Build's free minutes).
+
 ## Journal, notifications, widgets, narrator
 
 - **Journal** (`/journal`): reflections written on Today are saved in this
