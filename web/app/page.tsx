@@ -74,9 +74,6 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
         </div>
       </section>
 
-      {/* Today's energy + the story of today */}
-      <Story text={r.story} title="Today’s energy" listenText="Listen to today’s astrology weather" intro={r.todays} />
-
       {/* Sky over your chart */}
       <section className="card" aria-labelledby="sky-h">
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
@@ -111,6 +108,9 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
           </p>
         )}
       </section>
+
+      {/* Today's energy + the story of today */}
+      <Story text={r.story} title="Today’s energy" listenText="Listen to today’s astrology weather" intro={r.todays} />
 
       {/* Transits in detail */}
       <Fold id="tr-h" title="Transits in detail" open={open} setOpen={setOpen}>
