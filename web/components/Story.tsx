@@ -57,9 +57,9 @@ export function Story({ text, title = "The story of today", listenText = "Listen
   }
 
   return (
-    <section className="card" aria-labelledby="s-h">
+    <section className="card" {...(title ? { "aria-labelledby": "s-h" } : { "aria-label": "The story of today" })}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <p id="s-h" className="label">{title}</p>
+        {title ? <p id="s-h" className="label">{title}</p> : <span />}
         <span className="muted" style={{ font: "500 12px var(--body)" }}>{minutes} min listen</span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -75,9 +75,11 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           )}
         </button>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
-          <span style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>
-            {playing ? "Playing…" : supported ? listenText : "Listening isn’t available in this browser"}
-          </span>
+          {(listenText || !supported) && (
+            <span style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>
+              {!supported ? "Listening isn’t available in this browser" : playing ? "Playing…" : listenText}
+            </span>
+          )}
           <div style={{ height: 4, borderRadius: 2, background: "rgba(159,176,191,.25)" }}>
             <div style={{ height: 4, borderRadius: 2, width: `${Math.round(progress * 100)}%`, background: "#e2b65c" }} />
           </div>

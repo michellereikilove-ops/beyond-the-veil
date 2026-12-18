@@ -22,8 +22,8 @@ export default function TodayPage() {
   }, [router]);
   const [reading, setReading] = useState<TodayReading | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [open, setOpen] = useState(true);
-  const [openAspects, setOpenAspects] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [openAspects, setOpenAspects] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -90,9 +90,6 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
             <HouseGrid transits={r.transits} />
       </Fold>
 
-      {/* The story of today: energy summary + weather report, one play button */}
-      <Story text={r.story} title="The story of today" listenText="Listen to today’s story" intro={r.todays} />
-
       {/* Key aspects */}
       <Fold id="ka-h" title="Key aspects" open={openAspects} setOpen={setOpenAspects}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -115,6 +112,9 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
               ))}
             </div>
       </Fold>
+
+      {/* The story of today: energy summary + weather report, one play button */}
+      <Story text={r.story} title="" listenText="" intro={r.todays} />
 
       <p className="muted" style={{ margin: 0, font: "400 11px/1.5 var(--body)", textAlign: "center" }}>
         Calculated with Swiss Ephemeris · {r.natal.zodiac}, {r.natal.house_system} houses · times in {r.display_tz.replace("_", " ")}
