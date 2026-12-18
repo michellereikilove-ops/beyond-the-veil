@@ -45,7 +45,7 @@ export default function TodayPage() {
   const r = reading && reading.tradition === tradition ? reading : null;
 
   return (
-    <Shell kicker={r?.weekday ?? "\u00a0"} title={r?.date_label ?? "Today"} tradition={tradition} onTradition={setTradition}
+    <Shell kicker={"\u00a0"} title="Today" tradition={tradition} onTradition={setTradition}
       actions={<TodayActions />}>
       {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} openAspects={openAspects} setOpenAspects={setOpenAspects} />}
     </Shell>
@@ -63,11 +63,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
       <MoonCard r={r} />
 
       {/* Sky over your chart */}
-      <section className="card" aria-labelledby="sky-h">
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
-          <p id="sky-h" className="label">Today’s sky over your chart</p>
-          <span className="muted" style={{ font: "500 12px var(--body)" }}>{vedic ? "Transits in teal" : "Inner natal · outer today"}</span>
-        </div>
+      <section className="card" aria-label="Today’s sky over your chart">
         {vedic ? (
           <NorthIndianChart
             natal={r.natal.planets.map((p) => ({ key: p.key, g: p.glyph, house: p.house }))}
@@ -80,15 +76,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
             lines={aspectLines(r)}
             label={`Your natal chart with today's planets around it. Ascendant ${r.natal.ascendant.dms}.`} />
         )}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", font: "400 12px var(--body)", color: "var(--soft)" }}>
-          <span><span aria-hidden="true" style={{ color: "#f3e3b8" }}>●</span> Your natal planets</span>
-          <span><span aria-hidden="true" style={{ color: "#8fd6d2" }}>●</span> Today’s planets</span>
-          {!vedic && <>
-            <span><span aria-hidden="true" style={{ color: "#e2b65c" }}>━</span> Conjunction</span>
-            <span><span aria-hidden="true" style={{ color: "#e08a5c" }}>━</span> Square, opposition</span>
-            <span><span aria-hidden="true" style={{ color: "#6cc4c0" }}>━</span> Sextile, trine</span>
-          </>}
-        </div>
+        <ChartKey vedic={vedic} />
         {vedic && r.natal.dasha && (
           <p style={{ margin: 0, font: "400 13px/1.5 var(--body)", color: "var(--soft)" }}>
             {r.natal.lagna} Lagna · Moon in {r.natal.moon_sign} ({r.natal.moon_nakshatra?.name}) · {r.natal.dasha.mahadasha} Mahadasha
@@ -189,6 +177,41 @@ function HouseGrid({ transits }: { transits: TodayReading["transits"] }) {
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Key under the chart: which ring is which, then what each aspect color means
+ * (same names and colors as the Key aspects list: Fusion, Tension, Flow). */
+function ChartKey({ vedic }: { vedic: boolean }) {
+  const dot = (col: string) => (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="rgba(7,13,26,.9)" stroke={col} strokeOpacity=".6" /><circle cx="9" cy="9" r="3" fill={col} /></svg>
+  );
+  const line = (col: string) => (
+    <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><line x1="3" y1="9" x2="23" y2="9" stroke={col} strokeWidth="2.4" strokeLinecap="round" /><circle cx="3" cy="9" r="2" fill={col} /><circle cx="23" cy="9" r="2" fill={col} /></svg>
+  );
+  const row = (icon: React.ReactNode, title: string, sub: string) => (
+    <div style={{ display: "grid", gridTemplateColumns: "28px minmax(0, 1fr)", alignItems: "center", gap: 8 }}>
+      <span style={{ display: "flex", justifyContent: "center" }}>{icon}</span>
+      <span style={{ font: "600 13px/1.3 var(--body)", color: "var(--cream)" }}>{title} <span style={{ fontWeight: 400, color: "var(--muted)" }}>{sub}</span></span>
+    </div>
+  );
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: vedic ? "1fr" : "repeat(auto-fit, minmax(150px, 1fr))", gap: "10px 18px",
+      paddingTop: 12, borderTop: "1px solid rgba(226,182,92,.18)" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <p className="label" style={{ fontSize: 10 }}>Planets</p>
+        {row(dot("#f3e3b8"), "Your natal planets", vedic ? "· cream" : "· inner ring")}
+        {row(dot("#8fd6d2"), "Today’s planets", vedic ? "· teal" : "· outer ring")}
+      </div>
+      {!vedic && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <p className="label" style={{ fontSize: 10 }}>Aspect lines</p>
+          {row(line("#e2b65c"), "Fusion", "· conjunction")}
+          {row(line("#e08a5c"), "Tension", "· square, opposition")}
+          {row(line("#6cc4c0"), "Flow", "· sextile, trine")}
+        </div>
+      )}
     </div>
   );
 }

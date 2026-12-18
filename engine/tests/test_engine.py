@@ -120,7 +120,7 @@ def test_story_is_weather_report_of_houses_and_influences():
         paras = s.split("\n\n")
         assert paras[0].count("The Sun is in") == 1 and "The Moon is in" in paras[0]
         assert paras[1].startswith("Now the planets through your houses")
-        assert paras[1].index("Mercury is in") < paras[1].index("Venus is in") < paras[1].index("Saturn is in")
+        assert paras[1].index("Mercury,") < paras[1].index("Venus,") < paras[1].index("Saturn,")
         assert paras[2].startswith("Here are today's key aspects")
         assert paras[-1].startswith("Your most beneficial alignment today")
         assert paras[-1].count(".") == 1

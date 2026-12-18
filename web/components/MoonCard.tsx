@@ -24,7 +24,10 @@ export function MoonCard({ r }: { r: TodayReading }) {
         </span>
         <PhaseMoon fraction={m.illumination} waxing={m.waxing} />
       </div>
-      <h2 id="mo-h" aria-label={`Moon today: ${m.phase} in ${m.sign}`} style={{ margin: "4px 0 0", font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{m.phase}</h2>
+      <p style={{ margin: "4px 0 0", font: "600 12px var(--body)", letterSpacing: ".16em", textTransform: "uppercase", color: "var(--gold)" }}>
+        {r.weekday} · {r.date_label}
+      </p>
+      <h2 id="mo-h" aria-label={`Moon today: ${m.phase} in ${m.sign}`} style={{ margin: 0, font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{m.phase}</h2>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
         <Chip label="Sign"><span aria-hidden="true" style={{ color: "#8fd6d2", marginRight: 5 }}>{glyph(SIGN_GLYPH[m.sign] ?? "")}</span>{m.sign}</Chip>
         {house && <Chip label="House"><b style={{ color: "var(--gold-light)", marginRight: 5 }}>{house.house_number}</b>{house.house.split(" ").slice(1).join(" ")}</Chip>}
