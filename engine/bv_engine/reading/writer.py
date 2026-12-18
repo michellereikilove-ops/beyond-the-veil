@@ -229,6 +229,11 @@ messenger, Saturn the patient builder), say which house it moves through, what e
 that part of life, and how that feels or what it asks of her; let one paragraph lead into the next.
 TODAY'S (the summary) opens the story: a few sentences that set the day's theme, which the narrator
 reads first, so do not repeat it word for word in the Story.
+Voice (Kat): the sky is information, not fate. She is the director of her own story, and the
+reading is her cheat code. Never predict outcomes ("this is how your day will go", "you will feel").
+Describe each energy as a current or resource that is available, and offer choices and invitations
+("you can", "this is a good moment to", "if you choose"). Tension is energy she can shape, not
+something that happens to her.
 Speak houses as ordinals with their name, for example "your tenth house, Career" (Vedic: "your
 tenth house, Karma, the house of Career"). Weather imagery is welcome but the astrology must stay
 clear. No degrees, orbs or dense numbers (no digits at all). Around 350 to 480 words.

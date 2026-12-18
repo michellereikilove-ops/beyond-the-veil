@@ -116,7 +116,7 @@ def test_story_is_weather_report_of_houses_and_influences():
     for tradition in ("western", "vedic"):
         r = today(b, tradition, "2026-12-18", use_cache=False)
         s = r["story"]
-        assert s.startswith("Here is your astrology weather")
+        assert s.startswith("Here is the sky you get to work with")
         paras = s.split("\n\n")
         assert paras[0].count("The Sun is in") == 1 and "The Moon is in" in paras[0]
         assert paras[1].startswith("Now the planets through your houses")

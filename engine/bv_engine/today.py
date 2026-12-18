@@ -13,7 +13,7 @@ from .reading.writer import QUOTES_BY_ID, write_reading
 from .transits import transits_for
 
 # Bump when the written reading changes shape, so cached days are rewritten.
-READING_VERSION = "v3"
+READING_VERSION = "v4"
 
 CACHE_DIR = Path(os.environ.get("BV_CACHE_DIR", Path(__file__).resolve().parent.parent / "cache"))
 
