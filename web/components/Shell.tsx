@@ -28,18 +28,17 @@ export function Shell({ kicker, title, sub, tradition, onTradition, children, sh
                 <span style={{ display: "flex", gap: 8, marginLeft: "auto" }}>{actions}</span>
               </div>
             ) : <span className="mobile-logo"><Logo /></span>}
-            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
-              <div>
-                <p style={{ margin: 0, font: "500 13px var(--body)", color: "var(--muted)" }}>{kicker}</p>
-                <h1 style={{ margin: 0, font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{title}</h1>
-              </div>
-              {tradition && onTradition && (
+            {/* No visible page title (Kat, 2026-12-18): the menu already says where you are.
+                The heading stays for screen readers. */}
+            <h1 className="sr-only">{title}</h1>
+            {tradition && onTradition && (
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <div role="group" aria-label="Tradition" className="toggle">
                   <button type="button" aria-pressed={tradition === "western"} onClick={() => onTradition("western")}>Western</button>
                   <button type="button" aria-pressed={tradition === "vedic"} onClick={() => onTradition("vedic")}>Vedic</button>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
             {sub && <p style={{ margin: 0, font: "400 12px/1.5 var(--body)", color: "var(--muted)" }}>{sub}</p>}
           </header>
           {children}
