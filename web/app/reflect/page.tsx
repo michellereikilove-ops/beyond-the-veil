@@ -11,7 +11,8 @@ import { useTradition } from "@/lib/useTradition";
 
 /** Reflect: the day's Word, Quote, contemplation, practice and journal box. */
 export default function ReflectPage() {
-  const [tradition, setTradition] = useTradition();
+  // No Western/Vedic switch here (Kat, 2026-12-18): Reflect follows the tradition chosen on Today.
+  const [tradition] = useTradition();
   const [reading, setReading] = useState<TodayReading | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,7 +30,7 @@ export default function ReflectPage() {
 
   const r = reading && reading.tradition === tradition ? reading : null;
   return (
-    <Shell kicker={r?.weekday ?? "\u00a0"} title="Reflect" tradition={tradition} onTradition={setTradition}
+    <Shell kicker={r?.weekday ?? "\u00a0"} title="Reflect"
       shoot={r ? `${r.date}-${r.tradition}` : undefined}>
       {error ? <EngineError error={error} /> : !r ? <Loading /> : <Body r={r} />}
     </Shell>
