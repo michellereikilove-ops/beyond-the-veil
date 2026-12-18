@@ -7,17 +7,23 @@ import { moonHeadline } from "@/lib/moonPhase";
 import type { TodayReading } from "@/lib/types";
 
 /** Moon today: a large Moon that moves into today's phase, its sign's constellation
- * behind it, the story's opening line and sign / house chips. Its headline (MoonHeadline) sits above the story player. */
+ * behind it, the story's opening line and sign / house chips. The phase headline sits under the Moon. */
 export function MoonCard({ r }: { r: TodayReading }) {
   const m = r.moon;
   const house = r.transits.find((t) => t.key === "moon");
+  const head = moonHeadline(m.phase, house?.house_number);
   return (
     <section className="card" aria-labelledby="mo-h" style={{ gap: 12, padding: "18px 18px 20px", alignItems: "center", textAlign: "center", position: "relative", overflow: "hidden" }}>
-      {/* Phase, then day and date, lead the card above the Moon (Kat, 2026-12-18). */}
+      {/* Phase, day and date, then the Sign / House chips, all above the Moon (Kat, 2026-12-18). */}
       <h2 id="mo-h" aria-label={`Moon today: ${m.phase} in ${m.sign}`} style={{ margin: 0, font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{m.phase}</h2>
       <p style={{ margin: 0, font: "600 12px var(--body)", letterSpacing: ".16em", textTransform: "uppercase", color: "var(--gold)" }}>
         {r.weekday} · {r.date_label}
       </p>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
+        <Chip label="Sign"><span aria-hidden="true" style={{ color: "#8fd6d2", marginRight: 5 }}>{glyph(SIGN_GLYPH[m.sign] ?? "")}</span>{m.sign}</Chip>
+        {house && <Chip label="House"><b style={{ color: "var(--gold-light)", marginRight: 5 }}>{house.house_number}</b>{house.house.split(" ").slice(1).join(" ")}</Chip>}
+        {m.nakshatra && <Chip label="Nakshatra">{m.nakshatra.name}</Chip>}
+      </div>
       <div style={{ position: "relative", width: "72%", maxWidth: 260, aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center" }}>
         {/* The Moon's sign written in the stars, drawing itself in behind the Moon. */}
         <span title={`${m.sign} constellation`} style={{ position: "absolute", inset: "-22%", opacity: 0.55, pointerEvents: "none" }}>
@@ -25,15 +31,8 @@ export function MoonCard({ r }: { r: TodayReading }) {
         </span>
         <PhaseMoon fraction={m.illumination} waxing={m.waxing} />
       </div>
-      {/* The story's opening line, right under the Moon (Kat, 2026-12-18). */}
-      <p style={{ margin: "2px 0 0", maxWidth: 380, font: "italic 400 17px/1.45 var(--display)", color: "var(--soft)" }}>
-        {r.todays.split(/(?<=\.)\s/)[0]}
-      </p>
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
-        <Chip label="Sign"><span aria-hidden="true" style={{ color: "#8fd6d2", marginRight: 5 }}>{glyph(SIGN_GLYPH[m.sign] ?? "")}</span>{m.sign}</Chip>
-        {house && <Chip label="House"><b style={{ color: "var(--gold-light)", marginRight: 5 }}>{house.house_number}</b>{house.house.split(" ").slice(1).join(" ")}</Chip>}
-        {m.nakshatra && <Chip label="Nakshatra">{m.nakshatra.name}</Chip>}
-      </div>
+      {/* The Moon's headline, right under the Moon; it changes with the phase (Kat, 2026-12-18). */}
+      {head && <p style={{ margin: "4px 0 0", maxWidth: 360, font: "italic 500 22px/1.35 var(--display)", color: "var(--gold-light)", textShadow: "0 0 22px rgba(226,182,92,.4)" }}>{head.line}</p>}
     </section>
   );
 }
@@ -78,20 +77,5 @@ function Chip({ label, children }: { label: string; children: React.ReactNode })
       border: "1px solid rgba(226,182,92,.3)", background: "rgba(6,11,22,.5)", font: "500 13px var(--body)", color: "var(--cream)", whiteSpace: "nowrap" }}>
       {children}
     </span>
-  );
-}
-
-/** The Moon's headline: an emotional line from the phase and a question from the
- * house, to draw you into the day's reading. Sits right above the story player
- * (Kat, 2026-12-18). */
-export function MoonHeadline({ r }: { r: TodayReading }) {
-  const house = r.transits.find((t) => t.key === "moon");
-  const head = moonHeadline(r.moon.phase, house?.house_number);
-  if (!head) return null;
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "center", textAlign: "center", margin: "2px auto 0", maxWidth: 360 }}>
-      <p style={{ margin: 0, font: "italic 500 24px/1.3 var(--display)", color: "var(--gold-light)", textShadow: "0 0 22px rgba(226,182,92,.45)" }}>{head.line}</p>
-      {head.question && <p style={{ margin: 0, font: "500 17px/1.35 var(--display)", letterSpacing: ".02em", color: "var(--cream)" }}>{head.question}</p>}
-    </div>
   );
 }

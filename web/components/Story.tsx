@@ -20,8 +20,8 @@ const PATH_D = STOPS.map((p, i) => {
   return `C${mx.toFixed(1)},${q.y.toFixed(1)} ${mx.toFixed(1)},${p.y.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`;
 }).join(" ");
 
-export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false, lead }: {
-  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean; lead?: React.ReactNode;
+export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false, lead, heading }: {
+  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean; lead?: React.ReactNode; heading?: string;
 }) {
   // On Today the written story stays folded away until asked for (Kat, 2026-12-18).
   const [showText, setShowText] = useState(!collapsible);
@@ -81,24 +81,27 @@ export function Story({ text, title = "The story of today", listenText = "Listen
         <p id="s-h" className="label">{title}</p>
       </div>
       )}
+      {/* Heading that mirrors the Moon card's: display title, gold caps line (Kat, 2026-12-18). */}
+      {/* Just the track length, in soft white (Kat, 2026-12-18). */}
+      {heading !== undefined && (
+        <p style={{ margin: 0, textAlign: "center", font: "500 11px var(--body)", letterSpacing: ".18em", textTransform: "uppercase", color: "var(--soft)" }}>
+          {minutes} min listen
+        </p>
+      )}
       {lead}
       {/* Celestial player (Kat, 2026-12-18): a compact orb beside a star path of the
           day's planets, in the order the story visits them. The path draws in gold
           and each planet lights up as the narration reaches it. */}
       <div className="player-row" style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <button type="button" onClick={toggle} disabled={!supported} className={playing ? "orb playing" : "orb"}
-          aria-label={playing ? "Pause the story" : "Listen to the story"}
-          style={{ flex: "none", width: 58, height: 58, borderRadius: "50%", border: "1px solid #f3d48f",
-            background: "radial-gradient(circle at 38% 32%, #f8e2a8 0%, #e2b65c 55%, #b8893a 100%)",
-            color: "#0a1424", cursor: supported ? "pointer" : "not-allowed", display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 0 24px rgba(226,182,92,.5), inset 0 -5px 12px rgba(120,80,20,.35)" }}>
+        <button type="button" onClick={toggle} disabled={!supported} className={playing ? "halo playing" : "halo"}
+          aria-label={playing ? "Pause the story" : "Listen to the story"} style={{ cursor: supported ? "pointer" : "not-allowed" }}>
           {playing ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.5" height="14" rx="1" /><rect x="14" y="5" width="3.5" height="14" rx="1" /></svg>
           ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ marginLeft: 3 }}><path d="M7 4.5v15l13-7.5z" /></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ marginLeft: 3, filter: "drop-shadow(0 0 4px rgba(243,212,143,.8))" }}><path d="M8 5.5v13l11-6.5z" /></svg>
           )}
         </button>
-        <svg aria-hidden="true" className="star-path" viewBox="0 0 260 64" style={{ flex: 1, minWidth: 0, height: 64, overflow: "visible" }}>
+        <svg aria-hidden="true" className="star-path" viewBox="0 0 260 64" style={{ flex: 1, minWidth: 0, width: "100%", height: "auto", maxHeight: 110, overflow: "visible" }}>
           <path d={PATH_D} fill="none" stroke="rgba(159,176,191,.28)" strokeWidth="1" strokeDasharray="2 3" />
           <path d={PATH_D} fill="none" stroke="#e2b65c" strokeWidth="1.4" pathLength={1}
             strokeDasharray={`${progress} 1`} style={{ filter: "drop-shadow(0 0 4px rgba(226,182,92,.8))", transition: "stroke-dasharray .4s linear" }} />
@@ -120,7 +123,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
       </div>
       {!supported && <span style={{ font: "600 13px var(--body)", color: "var(--cream)", textAlign: "center" }}>Listening isn’t available in this browser</span>}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 12px" }}>
-        <span className="muted" style={{ font: "400 12px var(--body)" }}>{minutes} min · {narrator} · <Link href="/settings#narrator">voice</Link></span>
+        <span className="muted" style={{ font: "400 12px var(--body)" }}>{heading !== undefined ? <Link href="/settings#narrator">Change voice</Link> : <>{minutes} min · {narrator} · <Link href="/settings#narrator">voice</Link></>}</span>
       {collapsible && (
         <button type="button" onClick={() => setShowText(!showText)} aria-expanded={showText} aria-controls="story-text"
           style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", padding: "2px 8px",
