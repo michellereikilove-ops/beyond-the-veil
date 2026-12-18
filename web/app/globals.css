@@ -95,6 +95,13 @@ a:hover { color: var(--gold-light); }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 3s linear infinite; }
 
+/* Today: the Moon glows softly in and out, slow as a resting breath. */
+@keyframes moon-breathe {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(243,227,184,.3)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 18px rgba(243,227,184,.75)); transform: scale(1.04); }
+}
+.moon-breathe { animation: moon-breathe 7s ease-in-out infinite; transform-origin: center; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

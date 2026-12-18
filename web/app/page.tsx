@@ -61,7 +61,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
 
       {/* Moon */}
       <section className="card" aria-labelledby="mo-h" style={{ flexDirection: "row", alignItems: "center", gap: 16, padding: "16px 18px" }}>
-        <MoonIcon fraction={r.moon.illumination} waxing={r.moon.waxing} />
+        <MoonIcon fraction={r.moon.illumination} waxing={r.moon.waxing} breathe />
         <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
           <p id="mo-h" className="label">Moon today</p>
           <p style={{ margin: 0, font: "600 18px/1.2 var(--display)", color: "var(--cream)" }}>{r.moon.title}</p>
