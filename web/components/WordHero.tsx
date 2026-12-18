@@ -1,4 +1,4 @@
-/** The day's Word, large, inside the sacred-geometry halo. Used on Today and Reflect. */
+/** The day's Word, large, inside the sacred-geometry halo. Shown on Reflect. */
 export function WordHero({ word }: { word: string }) {
   return (
     <section aria-labelledby="w-h" style={{ position: "relative", isolation: "isolate", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 10, padding: "70px 0 64px" }}>

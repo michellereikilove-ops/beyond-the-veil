@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
-import { WordHero } from "@/components/WordHero";
 import { TodayActions } from "@/components/TodayActions";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
 import { MoonIcon } from "@/components/MoonIcon";
@@ -59,8 +58,6 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
   const vedic = r.tradition === "vedic";
   return (
     <main className="main">
-      <WordHero word={r.word} />
-
 
       {/* Moon */}
       <section className="card" aria-labelledby="mo-h" style={{ flexDirection: "row", alignItems: "center", gap: 16, padding: "16px 18px" }}>
