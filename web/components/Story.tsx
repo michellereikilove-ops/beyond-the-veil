@@ -62,7 +62,6 @@ export function Story({ text, title = "The story of today", listenText = "Listen
         <p id="s-h" className="label">{title}</p>
         <span className="muted" style={{ font: "500 12px var(--body)" }}>{minutes} min listen</span>
       </div>
-      {intro && <p style={{ margin: 0, font: "500 16px/1.65 var(--body)", color: "var(--cream)" }}>{intro}</p>}
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <button type="button" onClick={toggle} disabled={!supported}
           aria-label={playing ? "Pause the story" : "Listen to the story"}
@@ -85,8 +84,8 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           <span className="muted" style={{ font: "400 12px var(--body)" }}>Read by {narrator} · <Link href="/settings#narrator">change voice</Link></span>
         </div>
       </div>
-      {intro && <p className="label" style={{ marginTop: 4 }}>The story of today</p>}
-      <p style={{ margin: 0, font: "400 15px/1.7 var(--body)", whiteSpace: "pre-line" }}>{text}</p>
+      {/* One story: the day's summary flows straight into the weather report. */}
+      <p style={{ margin: 0, font: "400 15px/1.7 var(--body)", whiteSpace: "pre-line" }}>{spoken}</p>
     </section>
   );
 }
