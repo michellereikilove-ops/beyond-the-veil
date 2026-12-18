@@ -42,8 +42,21 @@ class BirthData:
         return d
 
 
+def profile_path(slug: str) -> Path:
+    """A local override (written by the app's setup screen, not committed) wins over the default."""
+    local = PROFILES_DIR / f"{slug}.local.json"
+    return local if local.exists() else PROFILES_DIR / f"{slug}.json"
+
+
+def save_profile(slug: str, birth: BirthData) -> Path:
+    path = PROFILES_DIR / f"{slug}.local.json"
+    data = {k: v for k, v in asdict(birth).items()}
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+    return path
+
+
 def load_profile(slug: str) -> BirthData:
-    path = PROFILES_DIR / f"{slug}.json"
+    path = profile_path(slug)
     if not path.exists():
         raise FileNotFoundError(f"No profile named {slug!r} in {PROFILES_DIR}")
     data = json.loads(path.read_text())

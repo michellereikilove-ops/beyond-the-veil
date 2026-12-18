@@ -13,3 +13,4 @@ web/.env.local
 *.log
 *.tsbuildinfo
 engine/people/
+engine/profiles/*.local.json

@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
 import { Reflection } from "@/components/Reflection";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
+import { MoonIcon } from "@/components/MoonIcon";
 import { Story } from "@/components/Story";
 import { glyph } from "@/lib/glyph";
 import { api, fmtMonth } from "@/lib/api";
@@ -11,7 +14,13 @@ import type { TodayReading } from "@/lib/types";
 import { useTradition } from "@/lib/useTradition";
 
 export default function TodayPage() {
+  const router = useRouter();
   const [tradition, setTradition] = useTradition();
+
+  useEffect(() => {
+    // First visit on this device: show the welcome and birth-data setup once.
+    if (!localStorage.getItem("bv-welcomed")) router.replace("/welcome");
+  }, [router]);
   const [reading, setReading] = useState<TodayReading | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
@@ -32,7 +41,7 @@ export default function TodayPage() {
 
   return (
     <Shell kicker={r?.weekday ?? "\u00a0"} title={r?.date_label ?? "Today"} tradition={tradition} onTradition={setTradition}
-      shoot={r ? `${r.date}-${r.tradition}` : undefined}>
+      shoot={r ? `${r.date}-${r.tradition}` : undefined} actions={<TodayActions />}>
       {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} />}
     </Shell>
   );
@@ -40,7 +49,7 @@ export default function TodayPage() {
 
 function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen: (v: boolean) => void }) {
   const vedic = r.tradition === "vedic";
-  const tags = r.aspects.filter((a) => a.type !== "sky").slice(0, 2).map((a) => glyph(a.glyph));
+  const { tags, keys } = journalTags(r);
   return (
     <main className="main">
       {/* Word */}
@@ -84,7 +93,7 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
         <p style={{ margin: 0, font: "italic 500 18px/1.4 var(--display)", color: "#c9b58a" }}>{r.contemplation}</p>
       </section>
 
-      <Reflection date={`${r.date}`} word={r.word} tags={tags} prompt={r.contemplation} />
+      <Reflection date={`${r.date}`} word={r.word} tags={tags} keys={keys} prompt={r.contemplation} tradition={r.tradition} />
 
       {/* Sky over your chart */}
       <section className="card" aria-labelledby="sky-h">
@@ -232,19 +241,30 @@ function Small({ label, text }: { label: string; text: string }) {
 }
 
 /** Moon disc lit by phase: fraction lit, right side when waxing. */
-function MoonIcon({ fraction, waxing }: { fraction: number; waxing: boolean }) {
-  const r = 26;
-  const k = 1 - 2 * fraction; // terminator ellipse x-radius factor
-  const rx = Math.abs(k) * r;
-  const lit = waxing ? 1 : 0;
-  // Lit limb half-circle + terminator half-ellipse.
-  const sweepLimb = lit;
-  const sweepTerm = fraction > 0.5 ? lit : 1 - lit;
-  const d = `M30 4 A${r} ${r} 0 0 ${sweepLimb} 30 56 A${rx} ${r} 0 0 ${sweepTerm} 30 4z`;
+const PLANET_KEYS = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
+
+/** Short sky tags and filter keys saved with a journal entry. */
+function journalTags(r: TodayReading): { tags: string[]; keys: string[] } {
+  const top = r.aspects.filter((a) => a.type !== "sky").slice(0, 2);
+  const tags = top.map((a) => a.title.replace("your natal ", "").replace("your ", ""));
+  const keys = new Set<string>();
+  for (const a of top) for (const p of PLANET_KEYS) if (a.title.toLowerCase().includes(p)) keys.add(p);
+  if (/new moon/i.test(r.moon.phase)) { tags.push("New Moon"); keys.add("newmoon"); }
+  if (/full moon/i.test(r.moon.phase)) { tags.push("Full Moon"); keys.add("fullmoon"); }
+  const retro = r.transits.filter((t) => t.retrograde && ["mercury", "venus", "mars"].includes(t.key));
+  if (retro.length) { tags.push(`${retro[0].name} ℞`); keys.add("retro"); }
+  return { tags, keys: [...keys] };
+}
+
+function TodayActions() {
   return (
-    <svg aria-hidden="true" width="56" height="56" viewBox="0 0 60 60" style={{ flex: "none", filter: "drop-shadow(0 0 10px rgba(243,227,184,.45))" }}>
-      <circle cx="30" cy="30" r={r} fill="#16263a" stroke="rgba(243,227,184,.35)" />
-      <path d={d} fill="#f3e3b8" />
-    </svg>
+    <>
+      <Link href="/journal" className="icon-btn" aria-label="Journal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M9 8h6M9 12h6" /></svg>
+      </Link>
+      <Link href="/settings" className="icon-btn" aria-label="Notifications and settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>
+      </Link>
+    </>
   );
 }
