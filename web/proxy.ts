@@ -12,9 +12,13 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ detail: "Please sign in" }, { status: 401 });
   }
-  const url = new URL("/login", request.url);
-  url.searchParams.set("next", pathname + search);
-  return NextResponse.redirect(url);
+  // Show the login page in place (no redirect), so the browser stays on whatever address it
+  // used: localhost, or the https Tailscale name, even when a proxy in front changes the scheme.
+  const login = request.nextUrl.clone();
+  login.pathname = "/login";
+  login.search = "";
+  login.searchParams.set("next", pathname + search);
+  return NextResponse.rewrite(login);
 }
 
 export const config = {
