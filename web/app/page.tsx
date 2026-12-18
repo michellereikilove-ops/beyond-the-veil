@@ -45,7 +45,7 @@ export default function TodayPage() {
   const r = reading && reading.tradition === tradition ? reading : null;
 
   return (
-    <Shell kicker={r?.weekday ?? "\u00a0"} title={r?.date_label ?? "Today"} tradition={tradition} onTradition={setTradition}
+    <Shell kicker={"\u00a0"} title="Today" tradition={tradition} onTradition={setTradition}
       actions={<TodayActions />}>
       {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} openAspects={openAspects} setOpenAspects={setOpenAspects} />}
     </Shell>
