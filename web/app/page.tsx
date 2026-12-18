@@ -62,7 +62,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects, tradition, set
           On a phone the two stack, Moon first. */}
       <div className="today-top">
         <MoonCard r={r} />
-        <Story text={r.story} title="" listenText="" intro={r.todays} collapsible heading="Your Story"
+        <Story text={r.story} title="" listenText="" intro={r.todays} collapsible heading=""
           lead={<p style={{ margin: 0, font: "italic 400 18px/1.45 var(--display)", color: "var(--soft)", textAlign: "center" }}>{r.todays.split(/(?<=\.)\s/)[0]}</p>} />
       </div>
 

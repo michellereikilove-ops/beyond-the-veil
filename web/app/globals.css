@@ -256,17 +256,7 @@ button.tl-item[aria-pressed="true"] { border-color: rgba(226,182,92,.5); backgro
 @media (prefers-reduced-motion: reduce) { .star-now { animation: none; } }
 
 /* Today top: Moon card + story player, two columns on wider screens. */
-.today-top { display: grid; gap: 26px; }
-@media (min-width: 760px) {
-  .today-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
-  /* Balanced pair (Kat, 2026-12-18): matching headings, equal heights, the orb scaled up
-     to echo the Moon, and the right card's parts spread to fill its height. */
-  .today-top .story-card { justify-content: space-between; padding: 18px 18px 20px; }
-  .today-top .player-row { flex-direction: column; gap: 10px; }
-  .today-top .player-row > button { width: 84px !important; height: 84px !important; }
-  .today-top .player-row > button svg { width: 24px; height: 24px; }
-  .today-top .star-path { flex: none !important; width: 100%; height: 64px !important; }
-}
+.today-top { display: grid; gap: 26px; }  /* one column, story player under the Moon card (Kat, 2026-12-18) */
 
 /* Energy check-in: element-tinted choices that glow when picked. */
 .energy-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 460px; }
@@ -282,3 +272,19 @@ button.tl-item[aria-pressed="true"] { border-color: rgba(226,182,92,.5); backgro
   box-shadow: 0 0 14px color-mix(in srgb, var(--el) 55%, transparent);
 }
 .energy[aria-pressed="true"] .energy-dot { opacity: 1; box-shadow: 0 0 8px var(--el); }
+
+/* Play button (Kat, 2026-12-18): a halo, not a solid coin. A thin gold ring with a soft
+   inner glow and a gold play mark; a faint dashed orbit turns slowly while the story plays. */
+.halo {
+  position: relative; flex: none; width: 64px; height: 64px; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: #f3d48f;
+  border: 1.5px solid #e2b65c; background: radial-gradient(circle, rgba(226,182,92,.22) 0%, rgba(226,182,92,.06) 60%, rgba(6,11,22,.4) 100%);
+  box-shadow: 0 0 18px rgba(226,182,92,.35), inset 0 0 14px rgba(226,182,92,.25); transition: box-shadow .3s, transform .2s;
+}
+.halo:hover { box-shadow: 0 0 26px rgba(243,212,143,.55), inset 0 0 18px rgba(226,182,92,.35); transform: scale(1.04); }
+.halo::after {
+  content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 1px dashed rgba(243,212,143,.45); opacity: .6;
+}
+.halo.playing::after { animation: bv-orbit 12s linear infinite; opacity: 1; }
+@keyframes bv-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .halo.playing::after { animation: none; } }
