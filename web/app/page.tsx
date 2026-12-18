@@ -119,7 +119,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
                     <div style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>{t.name} <span style={{ fontWeight: 400, color: "var(--muted)" }}>in {t.pos}</span></div>
                     <div style={{ font: "400 12px/1.4 var(--body)", color: "var(--muted)" }}>{t.meaning}</div>
                   </div>
-                  <span style={{ font: "600 12px var(--body)", color: "#0a1424", background: "#c9b58a", borderRadius: 999, padding: "4px 9px", whiteSpace: "nowrap" }}>{t.house}</span>
+                  <HouseBadge label={t.house} />
                 </div>
               ))}
             </div>
@@ -182,6 +182,22 @@ function aspectLines(r: TodayReading): WheelLine[] {
 
 
 
+
+/** House as a small gold ring with the number (like the chart wheel), name beneath. */
+function HouseBadge({ label }: { label: string }) {
+  const [num, ...rest] = label.split(" ");
+  const name = rest.join(" ").split(" · ");
+  return (
+    <span aria-label={`House ${label}`} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, width: 84 }}>
+      <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid #e2b65c", display: "flex", alignItems: "center", justifyContent: "center",
+        font: "600 18px/1 var(--display)", color: "var(--gold-light)", background: "radial-gradient(circle, rgba(226,182,92,.18), rgba(6,11,22,.6) 70%)",
+        boxShadow: "0 0 10px rgba(226,182,92,.3)", fontVariantNumeric: "lining-nums" }}>{num}</span>
+      <span aria-hidden="true" style={{ font: "600 9px/1.25 var(--body)", letterSpacing: ".14em", textTransform: "uppercase", color: "#c9b58a", textAlign: "center" }}>
+        {name.map((n, i) => <span key={i} style={{ display: "block", opacity: i === 0 && name.length > 1 ? 0.75 : 1 }}>{n}</span>)}
+      </span>
+    </span>
+  );
+}
 
 function Fold({ id, title, open, setOpen, children }: {
   id: string; title: string; open: boolean; setOpen: (v: boolean) => void; children: React.ReactNode;
