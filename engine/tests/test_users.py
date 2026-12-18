@@ -1,0 +1,63 @@
+from fastapi.testclient import TestClient
+
+from bv_engine import people, profile as P, users
+
+BIRTH = {"name": "Robin", "date": "1985-03-14", "time": "09:30", "place": "Denver, Colorado, USA",
+         "lat": 39.7392, "lon": -104.9903, "tz": "America/Denver"}
+OWNER = {"x-bv-user": "me", "x-bv-stamp": "owner"}
+
+
+def _client(tmp_path, monkeypatch):
+    monkeypatch.setenv("BV_WRITER", "template")
+    monkeypatch.setattr("bv_engine.today.CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr("bv_engine.api.CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(users, "USERS_FILE", tmp_path / "users.json")
+    monkeypatch.setattr(people, "PEOPLE_DIR", tmp_path / "people")
+    monkeypatch.setattr(P, "LOCAL_PROFILES_DIR", tmp_path / "profiles")
+    from bv_engine.api import app
+    return TestClient(app)
+
+
+def test_members_get_their_own_chart_and_people(tmp_path, monkeypatch):
+    c = _client(tmp_path, monkeypatch)
+    assert c.post("/api/users", json={"name": "Robin", "password": "moonlight"}, headers=OWNER).status_code == 201
+    v = c.post("/api/internal/verify", json={"name": "robin", "password": "moonlight"}).json()
+    assert v["slug"] == "u-robin"
+    assert c.post("/api/internal/verify", json={"name": "Robin", "password": "nope"}).status_code == 401
+    robin = {"x-bv-user": v["slug"], "x-bv-stamp": v["stamp"]}
+
+    # No birth data yet: the app sends them to setup. The query can't pick someone else's profile.
+    assert c.get("/api/profile?profile=me", headers=robin).status_code == 404
+    assert c.put("/api/profile?profile=me", json=BIRTH, headers=robin).status_code == 200
+    assert (tmp_path / "profiles" / "u-robin.local.json").exists()
+    assert not (tmp_path / "profiles" / "me.local.json").exists()
+    assert c.get("/api/profile", headers=robin).json()["name"] == "Robin"
+    assert c.get("/api/profile", headers=OWNER).json()["name"] != "Robin"
+    assert c.get("/api/me", headers=robin).json() == {"slug": "u-robin", "owner": False, "signed_in": True, "name": "Robin"}
+
+    person = dict(BIRTH, name="Sam", relationship="Friend")
+    assert c.post("/api/people", json=person, headers=robin).status_code == 201
+    assert [p["name"] for p in c.get("/api/people", headers=robin).json()["people"]] == ["Sam"]
+    assert c.get("/api/people", headers=OWNER).json()["people"] == []
+
+    # Members can't manage sign-ins; removing one ends their sessions.
+    assert c.get("/api/users", headers=robin).status_code == 403
+    assert c.delete("/api/users/u-robin", headers=OWNER).status_code == 204
+    assert c.get("/api/profile", headers=robin).status_code == 401
+
+
+def test_new_password_signs_out_old_sessions(tmp_path, monkeypatch):
+    c = _client(tmp_path, monkeypatch)
+    c.post("/api/users", json={"name": "Robin", "password": "moonlight"}, headers=OWNER)
+    old = users.verify("Robin", "moonlight")
+    c.post("/api/users", json={"name": "Robin", "password": "sunlight"}, headers=OWNER)
+    assert users.verify("Robin", "moonlight") is None
+    assert c.get("/api/me", headers={"x-bv-user": "u-robin", "x-bv-stamp": old["stamp"]}).status_code == 401
+    assert [m["name"] for m in c.get("/api/users", headers=OWNER).json()["members"]] == ["Robin"]
+
+
+def test_no_headers_means_owner(tmp_path, monkeypatch):
+    c = _client(tmp_path, monkeypatch)
+    assert c.get("/api/me").json()["owner"] is True
+    assert c.get("/api/me", headers={"x-bv-user": "me", "x-bv-stamp": "forged"}).status_code == 401
+    assert c.put("/api/profile", json=dict(BIRTH, name="../x"), headers=OWNER).status_code == 422

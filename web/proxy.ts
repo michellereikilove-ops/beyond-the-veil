@@ -1,14 +1,29 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { GATE_COOKIE, gateToken } from "@/lib/gate";
+import { readSession, SESSION_COOKIE } from "@/lib/gate";
 
-/** Everything except the login page and public files needs the password cookie. */
+/**
+ * Everything except the login page and public files needs a signed-in session. Requests to the
+ * engine (/api) carry who is asking in x-bv-user / x-bv-stamp; the engine serves that person's data.
+ */
 export async function proxy(request: NextRequest) {
-  const password = process.env.BV_PASSWORD;
-  if (!password) return NextResponse.next();
-  const cookie = request.cookies.get(GATE_COOKIE)?.value;
-  if (cookie && cookie === (await gateToken(password))) return NextResponse.next();
-
   const { pathname, search } = request.nextUrl;
+  // The engine's internal routes are for the login route only, never the browser.
+  if (pathname.startsWith("/api/internal")) return NextResponse.json({ detail: "Not found" }, { status: 404 });
+
+  const headers = new Headers(request.headers);
+  headers.delete("x-bv-user");
+  headers.delete("x-bv-stamp");
+
+  const password = process.env.BV_PASSWORD;
+  if (!password) return NextResponse.next({ request: { headers } });
+
+  const session = await readSession(password, request.cookies.get(SESSION_COOKIE)?.value);
+  if (session) {
+    headers.set("x-bv-user", session.slug);
+    headers.set("x-bv-stamp", session.stamp);
+    return NextResponse.next({ request: { headers } });
+  }
+
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ detail: "Please sign in" }, { status: 401 });
   }

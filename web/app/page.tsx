@@ -33,9 +33,14 @@ export default function TodayPage() {
     if (date) q.set("date", date);
     api<TodayReading>(`/today?${q}`)
       .then((d) => !cancelled && setReading(d))
-      .catch((e) => !cancelled && setError(e.message));
+      .catch((e) => {
+        if (cancelled) return;
+        // Signed in but no birth data yet (a new member): go to setup.
+        if (String(e.message).startsWith("No profile named")) router.replace("/welcome");
+        else setError(e.message);
+      });
     return () => { cancelled = true; };
-  }, [tradition]);
+  }, [tradition, router]);
 
   const r = reading && reading.tradition === tradition ? reading : null;
 

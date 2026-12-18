@@ -1,6 +1,10 @@
 /** Small fetch helper for the chart engine (proxied under /api). */
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(`/api${path}`, init);
+  if (r.status === 401 && typeof window !== "undefined") {
+    // Signed out (or removed, or a new password): back to the sign-in page.
+    window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+  }
   if (!r.ok) {
     let detail = "";
     try {

@@ -26,6 +26,7 @@ from .reading.writer import QUOTES_BY_ID, has_claude_credentials
 from .synastry import synastry
 from .today import CACHE_DIR, display_zone, reading_moment, today
 from .transits import transits_for
+from . import users
 
 app = FastAPI(title="BEYONDtheVEIL engine", version="0.1.0")
 app.add_middleware(
@@ -34,6 +35,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
+app.add_middleware(users.UserMiddleware)
 
 Tradition = Query(E.WESTERN, pattern="^(western|vedic)$")
 
@@ -52,6 +54,58 @@ def health():
         "ephemeris_path": str(E.EPHE_PATH),
         "writer": "claude" if has_claude_credentials() else "template",
     }
+
+
+# --- sign-ins ----------------------------------------------------------------
+
+class Credentials(BaseModel):
+    name: str = Field(min_length=1, max_length=40)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class MemberIn(BaseModel):
+    name: str = Field(min_length=1, max_length=40, pattern=r".*[A-Za-z0-9].*")
+    password: str = Field(min_length=6, max_length=200)
+
+
+@app.post("/api/internal/verify")
+def verify_member(c: Credentials):
+    """Called by the web app's login route only (the web app never forwards /api/internal)."""
+    found = users.verify(c.name, c.password)
+    if not found:
+        raise HTTPException(401, "No match")
+    return found
+
+
+@app.get("/api/me")
+def who_am_i():
+    slug, is_owner, signed_in = users.current.get()
+    m = None if is_owner else users.find(slug)
+    return {"slug": slug, "owner": is_owner, "signed_in": signed_in, "name": m["name"] if m else None}
+
+
+def _owner_only():
+    if not users.current.get()[1]:
+        raise HTTPException(403, "Only the app's owner can change who signs in")
+
+
+@app.get("/api/users")
+def get_users():
+    _owner_only()
+    return {"members": users.list_members()}
+
+
+@app.post("/api/users", status_code=201)
+def add_user(m: MemberIn):
+    _owner_only()
+    return users.add_member(m.name, m.password)
+
+
+@app.delete("/api/users/{slug}", status_code=204)
+def remove_user(slug: str):
+    _owner_only()
+    if not users.remove_member(slug):
+        raise HTTPException(404, "No such member")
 
 
 @app.get("/api/today")
@@ -79,7 +133,7 @@ def get_chart(profile: str = "me", tradition: str = Tradition, overlay: bool = F
 
 
 class ProfileIn(BaseModel):
-    name: str = Field(min_length=1, max_length=60)
+    name: str = Field(min_length=1, max_length=60, pattern=r"^[^/\\]+$")  # used in cache file names
     date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     time: str | None = Field(default=None, pattern=r"^\d{2}:\d{2}$")
     time_unknown: bool = False
@@ -235,7 +289,7 @@ def get_places(q: str = Query(..., min_length=2, max_length=80)):
 
 
 class PersonIn(BaseModel):
-    name: str = Field(min_length=1, max_length=60)
+    name: str = Field(min_length=1, max_length=60, pattern=r"^[^/\\]+$")  # used in cache file names
     relationship: str = "Other"
     date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     time: str | None = Field(default=None, pattern=r"^\d{2}:\d{2}$")
