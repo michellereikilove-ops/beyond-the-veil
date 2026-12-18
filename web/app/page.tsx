@@ -111,18 +111,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
 
       {/* Transits in detail */}
       <Fold id="tr-h" title="Transits in detail" open={open} setOpen={setOpen}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              {r.transits.map((t) => (
-                <div key={t.key} style={{ display: "grid", gridTemplateColumns: "34px minmax(0, 1fr) auto", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: "1px solid rgba(226,182,92,.14)" }}>
-                  <span aria-hidden="true" style={{ font: "20px/1 serif", color: "var(--gold-light)", textAlign: "center" }}>{glyph(t.g)}</span>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>{t.name} <span style={{ fontWeight: 400, color: "var(--muted)" }}>in {t.pos}</span></div>
-                    <div style={{ font: "400 12px/1.4 var(--body)", color: "var(--muted)" }}>{t.meaning}</div>
-                  </div>
-                  <HouseBadge label={t.house} />
-                </div>
-              ))}
-            </div>
+            <HouseGrid transits={r.transits} />
       </Fold>
 
       {/* The story of today: energy summary + weather report, one play button */}
@@ -182,6 +171,48 @@ function aspectLines(r: TodayReading): WheelLine[] {
 
 
 
+
+const SIGN_GLYPH: Record<string, string> = {
+  Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋", Leo: "♌", Virgo: "♍",
+  Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑", Aquarius: "♒", Pisces: "♓",
+};
+
+/** Planets grouped by the house they stand in, houses in order: easy to skim. */
+function HouseGrid({ transits }: { transits: TodayReading["transits"] }) {
+  const houses = new Map<number, TodayReading["transits"]>();
+  for (const t of transits) houses.set(t.house_number, [...(houses.get(t.house_number) ?? []), t]);
+  const rows = [...houses.entries()].sort((a, b) => a[0] - b[0]);
+  return (
+    <div role="table" aria-label="Today's planets by house" style={{ display: "flex", flexDirection: "column" }}>
+      {rows.map(([n, ps]) => (
+        <div role="row" key={n} style={{ display: "grid", gridTemplateColumns: "84px minmax(0, 1fr)", alignItems: "center", gap: 12,
+          padding: "12px 0", borderBottom: "1px solid rgba(226,182,92,.14)" }}>
+          <span role="rowheader"><HouseBadge label={ps[0].house} /></span>
+          <div role="cell" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {ps.map((t) => {
+              const sign = t.pos.replace("℞", "").trim().split(" ").pop() ?? "";
+              const deg = t.pos.split(" ")[0];
+              return (
+                <div key={t.key} style={{ display: "grid", gridTemplateColumns: "24px minmax(0, 1fr) auto", alignItems: "center", gap: 8 }}>
+                  <span aria-hidden="true" style={{ font: "19px/1 serif", color: "var(--gold-light)", textAlign: "center" }}>{glyph(t.g)}</span>
+                  <span style={{ font: "600 15px var(--body)", color: "var(--cream)", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    {t.name}
+                    {t.retrograde && <span title="Retrograde" style={{ font: "600 10px var(--body)", letterSpacing: ".08em", color: "#e08a5c",
+                      border: "1px solid rgba(224,138,92,.6)", borderRadius: 999, padding: "1px 7px" }}>℞ RETRO</span>}
+                  </span>
+                  <span style={{ font: "400 13px var(--body)", color: "var(--soft)", whiteSpace: "nowrap" }}>
+                    <span aria-hidden="true" style={{ color: "#8fd6d2", marginRight: 5 }}>{glyph(SIGN_GLYPH[sign] ?? "")}</span>
+                    {sign} <span style={{ color: "var(--muted)" }}>{deg}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /** House as a small gold ring with the number (like the chart wheel), name beneath. */
 function HouseBadge({ label }: { label: string }) {
