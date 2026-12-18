@@ -7,13 +7,10 @@ import { moonHeadline } from "@/lib/moonPhase";
 import type { TodayReading } from "@/lib/types";
 
 /** Moon today: a large Moon that moves into today's phase, its sign's constellation
- * behind it, sign / house / timing. Its headline (MoonHeadline) sits above the story player. */
+ * behind it, the story's opening line and sign / house chips. Its headline (MoonHeadline) sits above the story player. */
 export function MoonCard({ r }: { r: TodayReading }) {
   const m = r.moon;
   const house = r.transits.find((t) => t.key === "moon");
-  // detail[0] is "66% lit · waxing · entered Aries Dec 17 8:34 AM"; keep only the timing parts.
-  const timing = [m.detail[0]?.split(" · ").slice(2).join(" · "), ...m.detail.slice(1)]
-    .filter((d) => d && !d.startsWith("Nakshatra"));
   return (
     <section className="card" aria-labelledby="mo-h" style={{ gap: 12, padding: "18px 18px 20px", alignItems: "center", textAlign: "center", position: "relative", overflow: "hidden" }}>
       {/* Phase, then day and date, lead the card above the Moon (Kat, 2026-12-18). */}
@@ -28,16 +25,15 @@ export function MoonCard({ r }: { r: TodayReading }) {
         </span>
         <PhaseMoon fraction={m.illumination} waxing={m.waxing} />
       </div>
+      {/* The story's opening line, right under the Moon (Kat, 2026-12-18). */}
+      <p style={{ margin: "2px 0 0", maxWidth: 380, font: "italic 400 17px/1.45 var(--display)", color: "var(--soft)" }}>
+        {r.todays.split(/(?<=\.)\s/)[0]}
+      </p>
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6 }}>
         <Chip label="Sign"><span aria-hidden="true" style={{ color: "#8fd6d2", marginRight: 5 }}>{glyph(SIGN_GLYPH[m.sign] ?? "")}</span>{m.sign}</Chip>
         {house && <Chip label="House"><b style={{ color: "var(--gold-light)", marginRight: 5 }}>{house.house_number}</b>{house.house.split(" ").slice(1).join(" ")}</Chip>}
         {m.nakshatra && <Chip label="Nakshatra">{m.nakshatra.name}</Chip>}
       </div>
-      {timing.length > 0 && (
-        <p style={{ margin: 0, font: "400 12px/1.5 var(--body)", color: "var(--soft)" }}>
-          {timing.map((d, i) => <span key={i} style={{ display: "block" }}>{d[0].toUpperCase() + d.slice(1)}</span>)}
-        </p>
-      )}
     </section>
   );
 }

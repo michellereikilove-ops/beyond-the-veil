@@ -118,12 +118,6 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           })}
         </svg>
       </div>
-      {/* A taste of the story while it is still veiled: its opening line. */}
-      {collapsible && !showText && intro && (
-        <p className="story-teaser" style={{ margin: 0, font: "italic 400 17px/1.45 var(--display)", color: "var(--soft)", textAlign: "center" }}>
-          {intro.split(/(?<=\.)\s/)[0]}
-        </p>
-      )}
       {!supported && <span style={{ font: "600 13px var(--body)", color: "var(--cream)", textAlign: "center" }}>Listening isn’t available in this browser</span>}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 12px" }}>
         <span className="muted" style={{ font: "400 12px var(--body)" }}>{minutes} min · {narrator} · <Link href="/settings#narrator">voice</Link></span>
