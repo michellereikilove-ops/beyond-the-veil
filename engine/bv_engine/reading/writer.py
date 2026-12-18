@@ -249,7 +249,9 @@ not in it. Houses are referred to by number and name, for example "your 1 Self h
 "your 10 Karma · Career house" in Vedic mode."""
 
 
-def claude_reading(facts: dict, *, retries: int = 1) -> WrittenReading | None:
+def claude_write(system: str, facts: dict, model_cls, check, *, retries: int = 1):
+    """Ask Claude for a structured reading, check it in code, retry once with the
+    problems listed. Returns None (caller falls back to the template) on any failure."""
     try:
         import anthropic
     except ImportError:  # pragma: no cover
@@ -258,7 +260,7 @@ def claude_reading(facts: dict, *, retries: int = 1) -> WrittenReading | None:
     library = [{"id": q["id"], "text": q["text"], "author": q["author"], "tags": q["tags"]} for q in QUOTES]
     user = (
         "Fact sheet (computed with Swiss Ephemeris):\n"
-        + json.dumps(facts, ensure_ascii=False, indent=1)
+        + json.dumps(facts, ensure_ascii=False, indent=1, default=str)
         + "\n\nQuote library (choose one id):\n"
         + json.dumps(library, ensure_ascii=False)
     )
@@ -268,9 +270,9 @@ def claude_reading(facts: dict, *, retries: int = 1) -> WrittenReading | None:
             resp = client.beta.messages.parse(
                 model=MODEL,
                 max_tokens=16000,
-                system=SYSTEM,
+                system=system,
                 messages=messages,
-                output_format=WrittenReading,
+                output_format=model_cls,
                 output_config={"effort": "medium"},
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
@@ -285,7 +287,7 @@ def claude_reading(facts: dict, *, retries: int = 1) -> WrittenReading | None:
             log.warning("Claude returned no reading (stop_reason=%s)", resp.stop_reason)
             return None
         reading = resp.parsed_output
-        problems = check_reading(reading, facts)
+        problems = check(reading, facts)
         if not problems:
             return reading
         log.warning("Reading failed checks (attempt %d): %s", attempt + 1, problems)
@@ -294,6 +296,10 @@ def claude_reading(facts: dict, *, retries: int = 1) -> WrittenReading | None:
             {"role": "user", "content": "Please fix these problems and return the whole reading again: " + "; ".join(problems)},
         ]
     return None
+
+
+def claude_reading(facts: dict) -> WrittenReading | None:
+    return claude_write(SYSTEM, facts, WrittenReading, check_reading)
 
 
 def has_claude_credentials() -> bool:

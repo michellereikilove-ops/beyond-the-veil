@@ -4,7 +4,11 @@ A private astrology companion: your natal chart, today's sky over it, and a dail
 reading of the day's energy. Western (tropical, Placidus) by default, with a Vedic
 toggle (sidereal Lahiri, whole-sign houses, nakshatras, Vimshottari dasha).
 
-**Milestone 1** (this code): the chart engine and the **Today** screen.
+Built so far:
+- **Milestone 1**: the chart engine and the **Today** screen.
+- **Milestone 2**: the **Chart** screen (Western wheel or Vedic North Indian chart, placements,
+  current dasha, today's sky as an overlay) and **Synastry** (add people, inter-aspects, their
+  planets in your houses, Vedic Ashtakoota score, and a reading for the two of you).
 
 ```
 engine/   Python chart engine (Swiss Ephemeris via pyswisseph) + FastAPI + daily reading writer
@@ -46,6 +50,17 @@ Rules the code enforces on every reading (Claude or template):
 - the **Story** has no digits, degrees or orbs;
 - no "for entertainment" or "not advice" disclaimers;
 - aspect notes only for aspects the engine actually computed.
+
+## People for synastry
+
+People you add are stored as JSON files in `engine/people/` on the engine's machine (not in
+git). Birth places are searched offline in the bundled GeoNames list of towns with 5,000+
+people; for smaller places, enter latitude, longitude and time zone. With an unknown birth
+time the engine uses noon and leaves out that person's Ascendant and houses.
+
+The Ashtakoota tables are traditionally read with one person as groom and one as bride. The
+app doesn't assume anyone's gender, so the directional kootas (Varna, Vashya, Gana) are
+scored both ways and averaged.
 
 ## Birth data
 

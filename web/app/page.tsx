@@ -1,25 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Logo, Nav } from "@/components/Nav";
+import { EngineError, Loading, Shell } from "@/components/Shell";
 import { Reflection } from "@/components/Reflection";
-import { NorthIndianChart, WesternBiWheel } from "@/components/SkyWheel";
+import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
 import { Story } from "@/components/Story";
 import { glyph } from "@/lib/glyph";
-import type { TodayReading, Tradition } from "@/lib/types";
-
-const TRAD_KEY = "bv-tradition";
+import { api, fmtMonth } from "@/lib/api";
+import type { TodayReading } from "@/lib/types";
+import { useTradition } from "@/lib/useTradition";
 
 export default function TodayPage() {
-  const [tradition, setTradition] = useState<Tradition>("western");
+  const [tradition, setTradition] = useTradition();
   const [reading, setReading] = useState<TodayReading | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
-
-  useEffect(() => {
-    const saved = localStorage.getItem(TRAD_KEY);
-    if (saved === "vedic" || saved === "western") setTradition(saved);
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,67 +22,19 @@ export default function TodayPage() {
     const date = new URLSearchParams(window.location.search).get("date");
     const q = new URLSearchParams({ tradition });
     if (date) q.set("date", date);
-    fetch(`/api/today?${q}`)
-      .then(async (r) => {
-        if (!r.ok) throw new Error(`The chart engine answered ${r.status}`);
-        return r.json();
-      })
-      .then((d: TodayReading) => !cancelled && setReading(d))
+    api<TodayReading>(`/today?${q}`)
+      .then((d) => !cancelled && setReading(d))
       .catch((e) => !cancelled && setError(e.message));
     return () => { cancelled = true; };
   }, [tradition]);
 
-  function choose(t: Tradition) {
-    setTradition(t);
-    localStorage.setItem(TRAD_KEY, t);
-  }
-
-  const vedic = tradition === "vedic";
   const r = reading && reading.tradition === tradition ? reading : null;
 
   return (
-    <div className="shell">
-      <Nav variant="rail" />
-      <div className="page sky">
-        <svg aria-hidden="true" width="150" height="110" viewBox="0 0 150 110" style={{ position: "absolute", top: 64, right: 8, zIndex: -1, opacity: 0.45 }}>
-          <polyline points="8,92 34,70 58,78 82,46 110,40 138,12" fill="none" stroke="#e2b65c" strokeWidth=".7" strokeDasharray="2,3" />
-          <polyline points="82,46 92,84" fill="none" stroke="#e2b65c" strokeWidth=".7" strokeDasharray="2,3" />
-          <g fill="#f3d48f"><circle cx="8" cy="92" r="1.6" /><circle cx="34" cy="70" r="2" /><circle cx="58" cy="78" r="1.4" /><circle cx="82" cy="46" r="2.4" /><circle cx="110" cy="40" r="1.6" /><circle cx="138" cy="12" r="2.2" /><circle cx="92" cy="84" r="1.5" /></g>
-        </svg>
-        {r && <span className="shoot" aria-hidden="true" key={`${r.date}-${r.tradition}`} />}
-        <div className="column">
-          <header style={{ display: "flex", flexDirection: "column", gap: 16, padding: "20px 22px 6px" }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span className="mobile-logo"><Logo /></span>
-            </div>
-            <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
-              <div>
-                <p style={{ margin: 0, font: "500 13px var(--body)", color: "var(--muted)" }}>{r?.weekday ?? "\u00a0"}</p>
-                <h1 style={{ margin: 0, font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{r?.date_label ?? "Today"}</h1>
-              </div>
-              <div role="group" aria-label="Tradition" className="toggle">
-                <button type="button" aria-pressed={!vedic} onClick={() => choose("western")}>Western</button>
-                <button type="button" aria-pressed={vedic} onClick={() => choose("vedic")}>Vedic</button>
-              </div>
-            </div>
-          </header>
-
-          {error && (
-            <main className="main"><div className="card" role="alert">
-              <p className="label">Can’t reach the chart engine</p>
-              <p style={{ margin: 0 }}>{error}. Start it with <code>uvicorn bv_engine.api:app</code> in the engine folder.</p>
-            </div></main>
-          )}
-          {!error && !r && (
-            <main className="main" aria-busy="true">
-              <p className="muted" style={{ textAlign: "center", padding: "120px 0" }}>Reading the sky…</p>
-            </main>
-          )}
-          {r && <Reading r={r} open={open} setOpen={setOpen} />}
-        </div>
-        <Nav variant="bar" />
-      </div>
-    </div>
+    <Shell kicker={r?.weekday ?? "\u00a0"} title={r?.date_label ?? "Today"} tradition={tradition} onTradition={setTradition}
+      shoot={r ? `${r.date}-${r.tradition}` : undefined}>
+      {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} />}
+    </Shell>
   );
 }
 
@@ -145,7 +92,18 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
           <p id="sky-h" className="label">Today’s sky over your chart</p>
           <span className="muted" style={{ font: "500 12px var(--body)" }}>{vedic ? "Transits in teal" : "Inner natal · outer today"}</span>
         </div>
-        {vedic ? <NorthIndianChart reading={r} /> : <WesternBiWheel reading={r} />}
+        {vedic ? (
+          <NorthIndianChart
+            natal={r.natal.planets.map((p) => ({ key: p.key, g: p.glyph, house: p.house }))}
+            overlay={r.transits.map((t) => ({ key: t.key, g: t.g, house: t.house_number }))}
+            label={`Your Vedic chart, ${r.natal.lagna} Lagna, with today's planets in teal.`} />
+        ) : (
+          <WesternWheel
+            natal={{ asc: r.natal.ascendant.lon, mc: r.natal.midheaven.lon, cusps: r.natal.cusps, planets: r.natal.planets.map((p) => ({ key: p.key, g: p.glyph, lon: p.lon })) }}
+            outer={r.transits.map((t) => ({ key: t.key, g: t.g, lon: t.lon }))}
+            lines={aspectLines(r)}
+            label={`Your natal chart with today's planets around it. Ascendant ${r.natal.ascendant.dms}.`} />
+        )}
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", font: "400 12px var(--body)", color: "var(--soft)" }}>
           <span><span aria-hidden="true" style={{ color: "#f3e3b8" }}>●</span> Your natal planets</span>
           <span><span aria-hidden="true" style={{ color: "#8fd6d2" }}>●</span> Today’s planets</span>
@@ -234,9 +192,22 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
   );
 }
 
-function fmtMonth(iso: string) {
-  return new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", year: "numeric" });
+/** Lines from today's planets to the natal points they aspect. */
+function aspectLines(r: TodayReading): WheelLine[] {
+  const natal = new Map<string, number>(r.natal.planets.map((p) => [p.name, p.lon]));
+  natal.set("Ascendant", r.natal.ascendant.lon);
+  natal.set("Midheaven", r.natal.midheaven.lon);
+  const sky = new Map<string, number>(r.transits.map((t) => [t.name, t.lon]));
+  const out: WheelLine[] = [];
+  for (const a of r.aspects) {
+    const m = a.title.match(/^(\w+) \w+ your natal (\w+)$/);
+    const from = m && sky.get(m[1]);
+    const to = m && natal.get(m[2]);
+    if (from != null && to != null) out.push({ key: a.title, from, to, col: a.col });
+  }
+  return out;
 }
+
 
 function Tile({ label, title, why, swatch }: { label: string; title: string; why: string; swatch?: string }) {
   return (

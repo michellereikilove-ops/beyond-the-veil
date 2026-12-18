@@ -12,3 +12,4 @@ web/out/
 web/.env.local
 *.log
 *.tsbuildinfo
+engine/people/

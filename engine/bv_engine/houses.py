@@ -24,7 +24,7 @@ VEDIC_HOUSES = {
     5: ("Putra · Creativity", "Creativity, children, intelligence"),
     6: ("Ari · Health", "Health, service, obstacles"),
     7: ("Kalatra · Partnership", "Partnership, marriage"),
-    8: ("Randhra · Transformation", "Transformation, longevity, the hidden"),
+    8: ("Ayu · Transformation", "Transformation, longevity, the hidden"),
     9: ("Dharma · Wisdom", "Dharma, teachers, fortune"),
     10: ("Karma · Career", "Career, action, status"),
     11: ("Labha · Gains", "Gains, networks, wishes"),

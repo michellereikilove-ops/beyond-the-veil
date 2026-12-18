@@ -11,7 +11,7 @@ function pickVoice(): SpeechSynthesisVoice | null {
   return voices.find((v) => PREFERRED.test(v.name)) ?? voices[0] ?? null;
 }
 
-export function Story({ text }: { text: string }) {
+export function Story({ text, title = "The story of today", listenText = "Listen to today’s story" }: { text: string; title?: string; listenText?: string }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [supported, setSupported] = useState(true);
@@ -64,7 +64,7 @@ export function Story({ text }: { text: string }) {
   return (
     <section className="card" aria-labelledby="s-h">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <p id="s-h" className="label">The story of today</p>
+        <p id="s-h" className="label">{title}</p>
         <span className="muted" style={{ font: "500 12px var(--body)" }}>{minutes} min listen</span>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -81,7 +81,7 @@ export function Story({ text }: { text: string }) {
         </button>
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
           <span style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>
-            {playing ? "Playing today’s story" : supported ? "Listen to today’s story" : "Listening isn’t available in this browser"}
+            {playing ? "Playing…" : supported ? listenText : "Listening isn’t available in this browser"}
           </span>
           <div style={{ height: 4, borderRadius: 2, background: "rgba(159,176,191,.25)" }}>
             <div style={{ height: 4, borderRadius: 2, width: `${Math.round(progress * 100)}%`, background: "#e2b65c" }} />

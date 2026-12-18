@@ -21,6 +21,7 @@ class BirthData:
     tz: str  # IANA zone, e.g. America/Chicago; used when utc_offset is not set
     utc_offset: str | None = None  # e.g. "-05:00" to force a fixed offset (overrides tz)
     note: str | None = None
+    time_unknown: bool = False  # birth time not known: noon is used, houses and angles are left out
 
     def birth_local(self) -> datetime:
         naive = datetime.fromisoformat(f"{self.date}T{self.time}")
