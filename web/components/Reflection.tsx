@@ -67,57 +67,52 @@ export function Reflection({ date, word, tags, keys, prompt, tradition, children
   const canSave = Boolean(text.trim() || eveningText.trim() || mood);
 
   return (
-    <section className="card" aria-labelledby="jo-h" style={{ gap: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
-        <p id="jo-h" className="label">{evening ? "Evening close" : "Your reflection"}</p>
-        <a href="#past" style={{ font: "500 12px var(--body)" }}>Past reflections</a>
-      </div>
-
-      {/* Energy check-in: the four elements, two energies each. */}
-      <div role="group" aria-labelledby="mood-h" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-        <p id="mood-h" style={{ margin: 0, font: "italic 500 18px/1.3 var(--display)", color: "var(--cream)" }}>Where is your energy right now?</p>
-        <div className="energy-grid">
-          {ELEMENTS.map((el) => (
-            <div key={el.name} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 5, font: "600 9px var(--body)", letterSpacing: ".16em", textTransform: "uppercase", color: el.color }}>
-                <svg width="11" height="11" viewBox="0 0 14 14" aria-hidden="true"><path d={el.tri} fill="none" stroke={el.color} strokeWidth="1.3" strokeLinejoin="round" /></svg>
-                {el.name}
-              </span>
-              {el.moods.map((m) => {
-                const on = mood === m.name;
-                return (
-                  <button key={m.name} type="button" aria-pressed={on} className="energy"
-                    onClick={() => { setMood(on ? "" : m.name); setSaved(false); }}
-                    style={{ ["--el" as string]: el.color }}>
-                    <span aria-hidden="true" className="energy-dot" />{m.name}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+    <section aria-labelledby="jo-h" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <p id="jo-h" className="rf-title">{evening ? "Evening close" : "Your reflection"}</p>
+      <div className="card" style={{ gap: 16 }}>
+        {/* Energy check-in: the four elements, two energies each. */}
+        <div role="group" aria-labelledby="mood-h" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+          <p id="mood-h" style={{ margin: 0, font: "italic 500 18px/1.3 var(--display)", color: "var(--cream)" }}>Where is your energy right now?</p>
+          <div className="energy-grid">
+            {ELEMENTS.map((el) => (
+              <div key={el.name} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 5, font: "600 9px var(--body)", letterSpacing: ".16em", textTransform: "uppercase", color: el.color }}>
+                  <svg width="11" height="11" viewBox="0 0 14 14" aria-hidden="true"><path d={el.tri} fill="none" stroke={el.color} strokeWidth="1.3" strokeLinejoin="round" /></svg>
+                  {el.name}
+                </span>
+                {el.moods.map((m) => {
+                  const on = mood === m.name;
+                  return (
+                    <button key={m.name} type="button" aria-pressed={on} className="energy"
+                      onClick={() => { setMood(on ? "" : m.name); setSaved(false); }}
+                      style={{ ["--el" as string]: el.color }}>
+                      <span aria-hidden="true" className="energy-dot" />{m.name}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+          {MOOD_INFO[mood] && (
+            <p aria-live="polite" style={{ margin: 0, font: "italic 400 15px/1.4 var(--display)", color: MOOD_INFO[mood].color }}>{MOOD_INFO[mood].note}</p>
+          )}
         </div>
-        {MOOD_INFO[mood] && (
-          <p aria-live="polite" style={{ margin: 0, font: "italic 400 15px/1.4 var(--display)", color: MOOD_INFO[mood].color }}>{MOOD_INFO[mood].note}</p>
+
+        {children}
+
+        {evening && text.trim() && (
+          <p style={{ margin: 0, font: "400 13px/1.5 var(--body)", color: "var(--muted)" }}>
+            <span style={{ color: "var(--soft)" }}>This morning you wrote:</span> {text.length > 180 ? `${text.slice(0, 180)}…` : text}
+          </p>
         )}
-      </div>
-
-      {children}
-
-      {evening && text.trim() && (
-        <p style={{ margin: 0, font: "400 13px/1.5 var(--body)", color: "var(--muted)" }}>
-          <span style={{ color: "var(--soft)" }}>This morning you wrote:</span> {text.length > 180 ? `${text.slice(0, 180)}…` : text}
-        </p>
-      )}
-      <label style={{ display: "flex", flexDirection: "column", gap: 6, font: "400 12px var(--body)", color: "var(--muted)" }}>
-        {evening ? "Close the day. It’s saved beside this morning’s words." : "Write what comes up. It’s saved with today’s Word and sky, and shows on every device you sign in on."}
-        <textarea className="journal" rows={4} value={value} placeholder={children ? "Begin here…" : prompt.replace(/^Sit with this:\s*/, "")}
+        <textarea className="journal" rows={4} value={value} aria-label={evening ? "Close the day" : "Your reflection"}
+          placeholder={evening ? "Close the day…" : "Begin here…"}
           onChange={(e) => { setValue(e.target.value); setSaved(false); }} />
-      </label>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <button type="button" className="btn-gold" onClick={save} disabled={!canSave}>{saved ? "Saved ✓" : "Save to journal"}</button>
-        <span className="muted" style={{ font: "400 12px var(--body)" }}>Tagged: {[word, ...(mood ? [mood] : []), ...tags].join(" · ")}</span>
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <button type="button" className="btn-gold" onClick={save} disabled={!canSave}>{saved ? "Saved ✓" : "Save to journal"}</button>
+        </div>
+        {error && <p role="alert" style={{ margin: 0, color: "#f0a0a0", font: "500 13px var(--body)" }}>Not saved: {error}</p>}
       </div>
-      {error && <p role="alert" style={{ margin: 0, color: "#f0a0a0", font: "500 13px var(--body)" }}>Not saved: {error}</p>}
     </section>
   );
 }

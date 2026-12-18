@@ -288,3 +288,15 @@ button.tl-item[aria-pressed="true"] { border-color: rgba(226,182,92,.5); backgro
 .halo.playing::after { animation: bv-orbit 12s linear infinite; opacity: 1; }
 @keyframes bv-orbit { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .halo.playing::after { animation: none; } }
+
+/* Reflect (Kat, 2026-12-18): one title style and one even rhythm for every section. */
+.main.reflect { gap: 44px; }
+.rf-title {
+  margin: 0; display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%;
+  font: 600 11px/1.2 var(--body); letter-spacing: .22em; text-transform: uppercase; color: var(--gold);
+}
+.rf-title::before, .rf-title::after {
+  content: ""; flex: 0 1 46px; height: 1px; background: linear-gradient(90deg, transparent, rgba(226,182,92,.55));
+}
+.rf-title::after { background: linear-gradient(90deg, rgba(226,182,92,.55), transparent); }
+.rf-fold { background: none; border: 0; padding: 6px 0; cursor: pointer; }
