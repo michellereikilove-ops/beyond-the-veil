@@ -58,8 +58,12 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects, tradition, set
   return (
     <main className="main">
 
-      {/* Moon */}
-      <MoonCard r={r} />
+      {/* Top of Today: Moon on the left, the story player beside it on the right (Kat, 2026-12-18).
+          On a phone the two stack, Moon first. */}
+      <div className="today-top">
+        <MoonCard r={r} />
+        <Story text={r.story} title="" listenText="" intro={r.todays} collapsible />
+      </div>
 
       {/* Sky over your chart */}
       <section className="card" aria-label="Today’s sky over your chart">
@@ -113,9 +117,6 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects, tradition, set
               ))}
             </div>
       </Fold>
-
-      {/* The story of today, at the bottom: celestial player, written story folded away */}
-      <Story text={r.story} title="" listenText="" intro={r.todays} collapsible />
 
       <p className="muted" style={{ margin: 0, font: "400 11px/1.5 var(--body)", textAlign: "center" }}>
         Calculated with Swiss Ephemeris · {r.natal.zodiac}, {r.natal.house_system} houses · times in {r.display_tz.replace("_", " ")}
