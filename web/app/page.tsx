@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
-import { WordHero } from "@/components/WordHero";
 import { TodayActions } from "@/components/TodayActions";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
 import { MoonIcon } from "@/components/MoonIcon";
@@ -59,8 +58,6 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
   const vedic = r.tradition === "vedic";
   return (
     <main className="main">
-      <WordHero word={r.word} />
-
 
       {/* Moon */}
       <section className="card" aria-labelledby="mo-h" style={{ flexDirection: "row", alignItems: "center", gap: 16, padding: "16px 18px" }}>
@@ -131,12 +128,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
                     <span aria-hidden="true" style={{ flex: "none", font: "16px serif", color: a.col }}>{glyph(a.glyph)}</span>
                   </div>
                   <p style={{ margin: 0, font: "400 13px/1.5 var(--body)", color: "#c3ccd5" }}>{a.note}</p>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ flex: "none", width: 62, font: "600 11px var(--body)", letterSpacing: ".08em", textTransform: "uppercase", color: a.col }}>{a.span}</span>
-                    <div style={{ flex: 1, height: 6, borderRadius: 3, background: "rgba(159,176,191,.2)" }}>
-                      <div style={{ height: 6, borderRadius: 3, width: a.wpct, background: a.col }} />
-                    </div>
-                  </div>
+                  <span style={{ font: "600 11px var(--body)", letterSpacing: ".08em", textTransform: "uppercase", color: a.col }}>{a.span}</span>
                   <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "4px 12px", font: "400 12px var(--body)", color: "var(--muted)" }}>
                     <span>{a.dates}</span><span>{a.peak} · {a.orb}</span>
                   </div>
