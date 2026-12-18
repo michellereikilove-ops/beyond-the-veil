@@ -147,7 +147,8 @@ Google Cloud account with billing turned on (a card on file) and a project.
    git clone https://github.com/michellereikilove-ops/beyond-the-veil.git
    cd beyond-the-veil && bash deploy/cloudrun.sh
    ```
-2. It asks for your Claude API key and an app password (stored in Secret
+2. It asks for your Claude API key (optional: press Enter to skip and use the
+   built-in free writer) and an app password (stored in Secret
    Manager), builds the app, keeps your data in a Cloud Storage bucket, sets a
    $1 budget alert, and prints the app's link.
 3. On Android: open the link in Chrome, sign in, then menu > Add to Home screen.

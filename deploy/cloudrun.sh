@@ -27,19 +27,26 @@ gcloud storage buckets add-iam-policy-binding "gs://$BUCKET" \
   --member="serviceAccount:$SA" --role="roles/storage.objectUser" >/dev/null
 
 echo "== Private settings (typed here, stored in Google Secret Manager, never shown)"
-ask_secret() {  # name, prompt
-  if gcloud secrets describe "$1" >/dev/null 2>&1; then
-    echo "   $1 already saved (to change it: gcloud secrets versions add $1 --data-file=-)"
-  else
+ask_secret() {  # name, prompt, optional(yes/no); returns 1 if skipped
+  if ! gcloud secrets describe "$1" >/dev/null 2>&1; then
     local value=""
-    while [ -z "$value" ]; do read -rsp "   $2: " value; echo; done
+    while [ -z "$value" ]; do
+      read -rsp "   $2: " value </dev/tty || value=""; echo
+      if [ -z "$value" ] && [ "$3" = "yes" ]; then echo "   Skipped."; return 1; fi
+    done
     printf '%s' "$value" | gcloud secrets create "$1" --data-file=- --replication-policy=automatic >/dev/null
+  else
+    echo "   $1 already saved (to change it: gcloud secrets versions add $1 --data-file=-)"
   fi
   gcloud secrets add-iam-policy-binding "$1" --member="serviceAccount:$SA" \
     --role="roles/secretmanager.secretAccessor" >/dev/null
 }
-ask_secret anthropic-key "Paste your Claude API key"
-ask_secret bv-password "Choose a password for opening the app"
+SECRETS="BV_PASSWORD=bv-password:latest"
+echo "   The Claude key is optional. Press Enter to skip it: the app then writes readings with its built-in (free) writer."
+if ask_secret anthropic-key "Paste your Claude API key, or press Enter to skip" yes; then
+  SECRETS="ANTHROPIC_API_KEY=anthropic-key:latest,$SECRETS"
+fi
+ask_secret bv-password "Choose a password for opening the app" no
 
 echo "== Letting Google build the app from this code"
 gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$SA" \
@@ -49,7 +56,7 @@ echo "== Building and starting the app (first time about 10 minutes)"
 gcloud run deploy "$SERVICE" --source . --region "$REGION" --quiet \
   --allow-unauthenticated --port 3000 --cpu 1 --memory 1Gi \
   --min-instances 0 --max-instances 1 --execution-environment gen2 \
-  --set-secrets "ANTHROPIC_API_KEY=anthropic-key:latest,BV_PASSWORD=bv-password:latest" \
+  --set-secrets "$SECRETS" \
   --add-volume "name=data,type=cloud-storage,bucket=$BUCKET" \
   --add-volume-mount "volume=data,mount-path=/data"
 
