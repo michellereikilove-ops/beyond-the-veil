@@ -225,15 +225,18 @@ contemplation of Self. Around 110 to 150 words. You may name planets and houses,
 orbs or dense numbers. Follow it with one short contemplation question (in `contemplation`).
 
 STORY: The astrology "weather" report for the day, scripted to be narrated aloud by a soothing
-female voice. It is a reading of the houses, the planets and the influences, in this order:
-(1) the climate: the Moon's sign, phase and the house it passes through (and the nakshatra in Vedic
-mode); (2) where today's planets stand in her houses, grouped by house, with what each brings to
-that area of life and any retrogrades; (3) each key influence from the fact sheet, what it stirs and
-how long it lasts in words ("for a few hours this afternoon", "until Saturday", "until late March");
-(4) a short outlook, ending with the Word. Speak houses as ordinals with their name, for example
-"your tenth house, Career" (Vedic: "your tenth house, Karma, the house of Career"). Weather imagery
-is welcome but the astrology must stay clear. No degrees, orbs or dense numbers (no digits at all).
-Around 250 to 380 words.
+female voice. It follows the SAME pattern every day, in this order, one paragraph each:
+(1) the Sun and the Moon: their signs and the houses they light, the Moon's phase (and nakshatra in
+Vedic mode); (2) the houses and where each planet is, one planet at a time, from the closest planet
+to the outer ones (Mercury, Venus, Mars, Jupiter, Saturn, then Uranus, Neptune, Pluto in Western, or
+Rahu and Ketu in Vedic), with what each brings to that area of life and any retrogrades; (3) the five
+key aspects, strongest first, each with what it stirs and how long the influence lasts in words
+("for a few hours this afternoon", "until Saturday", "until late March"); (4) the minor aspects, the
+lighter influences, in a sentence or two; (5) end with ONE single sentence naming the day's most
+beneficial alignment and how to flow with ease and use the natural rhythm of the energy.
+Speak houses as ordinals with their name, for example "your tenth house, Career" (Vedic: "your
+tenth house, Karma, the house of Career"). Weather imagery is welcome but the astrology must stay
+clear. No degrees, orbs or dense numbers (no digits at all). Around 350 to 480 words.
 
 Also write one or two short sentences for each key aspect (`aspect_notes`, titles copied exactly),
 and today's practice: a crystal, a color (with hex), a short breath practice, and one small act.

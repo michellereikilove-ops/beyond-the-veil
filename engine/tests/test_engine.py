@@ -117,5 +117,11 @@ def test_story_is_weather_report_of_houses_and_influences():
         r = today(b, tradition, "2026-12-18", use_cache=False)
         s = r["story"]
         assert s.startswith("Here is your astrology weather")
-        assert "house" in s and "Now the influences" in s
+        paras = s.split("\n\n")
+        assert paras[0].count("The Sun is in") == 1 and "The Moon is in" in paras[0]
+        assert paras[1].startswith("Now the planets through your houses")
+        assert paras[1].index("Mercury is in") < paras[1].index("Venus is in") < paras[1].index("Saturn is in")
+        assert paras[2].startswith("Here are today's key aspects")
+        assert paras[-1].startswith("Your most beneficial alignment today")
+        assert paras[-1].count(".") == 1
         assert not NUMBER_RE.search(s)
