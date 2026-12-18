@@ -30,7 +30,8 @@ export default function ReflectPage() {
 
   const r = reading && reading.tradition === tradition ? reading : null;
   return (
-    <Shell kicker={r?.weekday ?? "\u00a0"} title="Reflect" tradition={tradition} onTradition={setTradition} actions={<TodayActions />}>
+    <Shell kicker={r?.weekday ?? "\u00a0"} title="Reflect" tradition={tradition} onTradition={setTradition}
+      shoot={r ? `${r.date}-${r.tradition}` : undefined} actions={<TodayActions />}>
       {error ? <EngineError error={error} /> : !r ? <Loading /> : <Body r={r} />}
     </Shell>
   );
