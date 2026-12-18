@@ -1,0 +1,11 @@
+{
+  "$comment": "Sample birth data so the app works out of the box. Enter your own on the app's birth-data screen (/welcome/setup); it is saved privately as me.local.json and never committed.",
+  "name": "Sample",
+  "date": "1992-07-08",
+  "time": "06:45",
+  "place": "Chicago, Illinois, USA",
+  "lat": 41.8781,
+  "lon": -87.6298,
+  "tz": "America/Chicago",
+  "utc_offset": null
+}

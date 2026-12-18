@@ -10,8 +10,8 @@ from bv_engine.planner import month_view, week_view
 from bv_engine.profile import load_profile
 from bv_engine.today import display_zone
 
-KAT = load_profile("kat")
-TZ = display_zone(KAT)
+ME = load_profile("me")
+TZ = display_zone(ME)
 TODAY = date(2026, 12, 17)
 
 
@@ -21,7 +21,7 @@ def _jd(y, m, d, h=0):
 
 @pytest.fixture(scope="module")
 def december():
-    return events_for_dates(KAT, E.WESTERN, TZ, date(2026, 12, 1), date(2026, 12, 31))
+    return events_for_dates(ME, E.WESTERN, TZ, date(2026, 12, 1), date(2026, 12, 31))
 
 
 def test_lunations_are_exact(december):
@@ -61,10 +61,10 @@ def test_void_moon_windows_end_at_sign_change(december):
 
 
 def test_natal_aspects_are_exact(december):
-    ctx = make_ctx(KAT, E.WESTERN, TZ)
+    ctx = make_ctx(ME, E.WESTERN, TZ)
     asp = {"conjunction": 0, "sextile": 60, "square": 90, "trine": 120, "opposition": 180}
     personal = [e for e in december if e.get("personal")]
-    assert any(e["title"] == "Mercury conjunct your natal Moon" and e["date"] == "2026-12-19" for e in personal)
+    assert any(e["title"] == "Venus conjunct your natal Moon" and e["date"] == "2026-12-09" for e in personal)
     for e in personal:
         jd = E.julian_day(datetime.fromisoformat(e["utc"]))
         sep = abs(E.angle_diff(E.longitude(E.BODIES[e["body"]], jd), ctx.points[e["target"]]["lon"]))
@@ -72,14 +72,14 @@ def test_natal_aspects_are_exact(december):
 
 
 def test_vedic_calendar_has_no_outer_planets_or_void_moon():
-    evs = events_for_dates(KAT, E.VEDIC, TZ, date(2026, 12, 1), date(2026, 12, 31))
+    evs = events_for_dates(ME, E.VEDIC, TZ, date(2026, 12, 1), date(2026, 12, 31))
     assert not any(e["kind"] == "Void Moon" for e in evs)
     assert not any(w in e["title"] for e in evs for w in ("Uranus", "Neptune", "Pluto"))
     assert any("Sankranti" in e["title"] for e in evs)
 
 
 def test_week_view_runs_monday_to_sunday_with_a_plan():
-    w = week_view(KAT, E.WESTERN, TZ, TODAY, TODAY)
+    w = week_view(ME, E.WESTERN, TZ, TODAY, TODAY)
     assert (w["start"], w["end"], w["title"]) == ("2026-12-14", "2026-12-20", "Dec 14 – Dec 20")
     assert [d["dow"] for d in w["days"]] == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
     labels = [p["label"] for p in w["plan"]]
@@ -88,7 +88,7 @@ def test_week_view_runs_monday_to_sunday_with_a_plan():
 
 
 def test_month_view_grid_and_retrograde_bands():
-    m = month_view(KAT, E.WESTERN, TZ, 2026, 12, TODAY)
+    m = month_view(ME, E.WESTERN, TZ, 2026, 12, TODAY)
     assert m["first_weekday"] == 2 and len(m["days"]) == 31  # 1 Dec 2026 is a Tuesday
     bands = {b["body"]: b for b in m["bands"]}
     assert bands["jupiter"]["start"] == "2026-12-12" and bands["jupiter"]["end"] == "2027-04-12"
@@ -98,31 +98,31 @@ def test_month_view_grid_and_retrograde_bands():
 
 def test_month_forecast(monkeypatch):
     monkeypatch.setenv("BV_WRITER", "template")
-    f = month_forecast(KAT, E.WESTERN, TZ, 2026, 12)
+    f = month_forecast(ME, E.WESTERN, TZ, 2026, 12)
     assert f["word"].isalpha() and f["word"].isupper()
-    assert "10 Career house" in f["summary"] and f["writer"] == "template"
-    assert any(i["kind"] == "Slow transit" and i["title"] == "Uranus trine your natal Sun" for i in f["items"])
+    assert "5 Creativity house" in f["summary"] and f["writer"] == "template"
+    assert any(i["kind"] == "Slow transit" and i["title"] == "Pluto square your natal Moon" for i in f["items"])
 
 
 @pytest.mark.parametrize("tradition", [E.WESTERN, E.VEDIC])
 def test_year_forecast_birthday_to_birthday(tradition, monkeypatch):
     monkeypatch.setenv("BV_WRITER", "template")
-    y = year_forecast(KAT, tradition, TZ, TODAY)
-    assert y["start"].startswith("2026-09-2") and y["end"].startswith("2027-09-2")
+    y = year_forecast(ME, tradition, TZ, TODAY)
+    assert y["start"].startswith("2026-07-0") and y["end"].startswith("2027-07-0")
     assert y["items"][0]["title"] == "Solar return" and y["items"][-1]["title"] == "Next solar return"
     pos = [i["pos"] for i in y["items"]]
     assert pos == sorted(pos) and pos[0] == 0 and pos[-1] == 100
     titles = [i["title"] for i in y["items"]]
     assert any("solar eclipse" in t for t in titles)
     if tradition == E.VEDIC:
-        assert "Ketu antardasha begins" in titles
+        assert "Rahu enters Capricorn, Ketu enters Cancer" in titles and "Jupiter conjunct your natal Lagna" in titles
     else:
-        assert "Uranus trine your natal Sun" in titles and "Neptune opposite your natal Sun" in titles
+        assert "Jupiter conjunct your natal Ascendant" in titles and "Pluto square your natal Moon" in titles
 
 
 def test_solar_return_matches_natal_sun():
-    jd = solar_return(KAT, E.WESTERN, 2026)
-    natal_sun = 182.0 + 35 / 60  # 2°35' Libra
+    jd = solar_return(ME, E.WESTERN, 2026)
+    natal_sun = 90.0 + 16 + 33 / 60  # 16°33' Cancer
     assert abs(E.longitude(E.SUN, jd) - natal_sun) < 0.02
 
 
@@ -134,5 +134,5 @@ def test_calendar_and_forecast_api(tmp_path, monkeypatch):
     assert c.get("/api/calendar?view=week&date=2026-12-17").json()["title"] == "Dec 14 – Dec 20"
     assert c.get("/api/calendar?view=month&month=2026-12&tradition=vedic").json()["view"] == "month"
     assert c.get("/api/forecast?view=month&month=2026-12").json()["title"] == "December 2026"
-    assert c.get("/api/forecast?view=year&year=2026").json()["start"].startswith("2026-09-2")
+    assert c.get("/api/forecast?view=year&year=2026").json()["start"].startswith("2026-07-0")
     assert c.get("/api/calendar?view=month&month=2026-13").status_code == 422
