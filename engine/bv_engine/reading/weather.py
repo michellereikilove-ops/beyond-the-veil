@@ -126,41 +126,102 @@ def _until(a: dict, now: datetime, tz: ZoneInfo) -> str:
     return f"for months, easing in {_season_part(end)} {month}{year_note}"
 
 
-def _influence(a: dict, now: datetime, tz: ZoneInfo) -> str:
-    who = _cap(L.TRANSIT_VOICE[a["transit"]])
-    verb = L.ASPECT_VERB[a["aspect"]]
+# --- Story voice -------------------------------------------------------------
+# Kat (2026-12-18): the reading should flow as one story line that weaves each
+# planet, the house it moves through, its energy and its effect on you.
+
+# Each planet as a character in the story.
+CHARACTER = {
+    "sun": "the Sun, your inner light", "moon": "the Moon, keeper of your moods",
+    "mercury": "Mercury, the messenger", "venus": "Venus, keeper of the heart",
+    "mars": "Mars, the warrior", "jupiter": "Jupiter, the great teacher",
+    "saturn": "Saturn, the patient builder", "uranus": "Uranus, the awakener",
+    "neptune": "Neptune, the dreamer", "pluto": "Pluto, guardian of the depths",
+    "rahu": "Rahu, the north node of hunger and destiny", "ketu": "Ketu, the south node of release",
+}
+SHORT = {k: v.split(",")[0] for k, v in CHARACTER.items()}
+
+# What each planet does to the part of life it moves through.
+DOES = {
+    "sun": "shines its light on", "moon": "stirs feelings around",
+    "mercury": "carries new thoughts and conversations into", "venus": "softens and sweetens",
+    "mars": "brings heat and drive to", "jupiter": "widens and blesses",
+    "saturn": "asks for patience and structure in", "uranus": "shakes loose and awakens",
+    "neptune": "blurs the edges and opens the imagination around", "pluto": "works slowly and deeply beneath",
+    "rahu": "stirs a restless hunger around", "ketu": "quietly loosens your grip on",
+}
+
+# How that feels from the inside: the effect.
+FEELS = {
+    "sun": "This is where you are meant to be seen.",
+    "moon": "Notice what rises in you here; it has something to tell you.",
+    "mercury": "Ideas and words arrive quickly here, so listen as much as you speak.",
+    "venus": "Let yourself enjoy what is beautiful here.",
+    "mars": "You may feel a push to act, so put that fire somewhere useful.",
+    "jupiter": "Doors open here more easily than usual.",
+    "saturn": "Slow, steady effort here builds something that lasts.",
+    "uranus": "Expect the unexpected, and let it free you.",
+    "neptune": "Trust your intuition here, and double-check the details.",
+    "pluto": "Something here is quietly transforming, even if you cannot see it yet.",
+    "rahu": "Follow the new pull, but stay honest about what you really need.",
+    "ketu": "What you release here makes room for wisdom.",
+}
+
+# The part of life each house holds, phrased for the story (either tradition).
+HOUSE_LIFE = {
+    1: "the way you meet the world", 2: "what you value and what sustains you",
+    3: "your words, your thinking and the people close by", 4: "your home, your roots and your inner foundation",
+    5: "your joy, your creativity and your play", 6: "your daily rhythm, your work and your body",
+    7: "your partnerships and closest bonds", 8: "what you share, what you fear and what you transform",
+    9: "your beliefs, your learning and your far horizons", 10: "your calling and how the world sees you",
+    11: "your friends, your community and your hopes", 12: "your inner world, your dreams and your rest",
+}
+
+KIND_STORY = {
+    "Flow": "an easy, flowing current", "Tension": "a creative pressure", "Fusion": "a powerful merging",
+}
+KIND_EFFECT = {
+    "Flow": ["Lean into it; this is support you can use.", "It comes easily, so let it carry you.",
+             "Say yes to what it offers.", "This one is on your side."],
+    "Tension": ["It may feel like friction, but friction is how you grow.", "Meet it with patience rather than force.",
+                "Notice where it pinches; that is where the growth is.", "Breathe through the pressure and choose your response."],
+    "Fusion": ["The two energies blend, so you will feel this one strongly.", "Two forces merge here, so give it your attention.",
+               "It lands right on you, so let it in."],
+}
+MOVE_VERB = ["moving through", "traveling through", "standing in", "passing through", "resting in", "walking through"]
+KEY_OPENERS = ["The strongest thread today", "Alongside it", "There is also", "Woven through this", "And finally"]
+
+
+def _house_phrase(n: int, tradition: str) -> str:
+    """'your tenth house, Career, the house of your calling ...' (Vedic keeps the Sanskrit name)."""
+    name = house_table(tradition)[n][0].split("·")[0].strip()
+    return f"your {ORDINAL[n]} house, {name}, the house of {HOUSE_LIFE[n]}"
+
+
+def _key_aspect(a: dict, i: int, now: datetime, tz: ZoneInfo) -> str:
+    opener = KEY_OPENERS[min(i, len(KEY_OPENERS) - 1)]
+    lasts = _until(a, now, tz)
     if a["type"] == "sky":
-        other = L.TRANSIT_VOICE[a["target"]]
-        return (f"In the wider sky, {L.TRANSIT_VOICE[a['transit']]} {verb} {other}. That is weather for everyone, "
-                f"a backdrop of {L.TRANSIT_GIFT[a['transit']]} meeting {L.TRANSIT_GIFT[a['target']]}, "
-                f"{_until(a, now, tz)}.")
-    target = L.NATAL_POINT[a["target"]]
-    hint = (L.TENSION_HINT if a["kind"] == "Tension" else L.FLOW_HINT).get(a["transit"], "")
-    if a["kind"] == "Fusion":
-        hint = "The two merge, so you feel this one strongly."
-    return (f"{who} {verb} {target}: {KIND_WEATHER[a['kind']]} bringing {L.TRANSIT_GIFT[a['transit']]}, "
-            f"{_until(a, now, tz)}. {hint}").strip()
-
-
-def _planet_line(p: dict, tradition: str) -> str:
-    voice = _cap(L.TRANSIT_VOICE.get(p["key"], p["name"]))
-    n = p["house_number"]
-    line = (f"{voice} is in {_sign(p)}, in {spoken_house(n, tradition)}, "
-            f"bringing {L.TRANSIT_GIFT[p['key']]} to {_areas(house_table(tradition)[n][1])}.")
-    if p.get("retrograde"):
-        line += f" {voice} is retrograde, so review here rather than push."
-    return line
-
-
-def _sign(p: dict) -> str:
-    # pos looks like "12°34' Sagittarius" (plus " ℞"); keep only the sign word.
-    words = [w for w in p["pos"].replace("℞", "").split() if w.isalpha()]
-    return words[-1] if words else ""
+        body = (f"{SHORT[a['transit']]} {L.ASPECT_VERB[a['aspect']]} {SHORT[a['target']]} in the wider sky, "
+                f"{KIND_STORY[a['kind']]} of {L.TRANSIT_GIFT[a['transit']]} and {L.TRANSIT_GIFT[a['target']]} "
+                f"that everyone feels, {lasts}.")
+    else:
+        body = (f"{SHORT[a['transit']]} {L.ASPECT_VERB[a['aspect']]} {L.NATAL_POINT[a['target']]}, "
+                f"{KIND_STORY[a['kind']]} of {L.TRANSIT_GIFT[a['transit']]} that lasts {lasts.removeprefix('for ')}.")
+        body = body.replace("lasts until", "lasts until").replace("lasts through", "lasts through")
+    if opener == "The strongest thread today":
+        text = f"{opener} runs here: {body}"
+    elif opener == "There is also":
+        text = f"{opener} this: {body}"
+    else:
+        text = f"{opener}, {body}"
+    effects = KIND_EFFECT[a["kind"]]
+    return f"{text} {effects[i % len(effects)]}"
 
 
 def _minor(a: dict, now: datetime, tz: ZoneInfo) -> str:
-    who = L.TRANSIT_VOICE[a["transit"]]
-    other = L.TRANSIT_VOICE[a["target"]] if a["type"] == "sky" else L.NATAL_POINT[a["target"]]
+    who = SHORT[a["transit"]]
+    other = SHORT[a["target"]] if a["type"] == "sky" else L.NATAL_POINT[a["target"]]
     return f"{who} {L.ASPECT_VERB[a['aspect']]} {other} {_until(a, now, tz)}"
 
 
@@ -169,22 +230,21 @@ def _alignment(aspects: list[dict], now: datetime, tz: ZoneInfo) -> str:
     flow = [a for a in aspects if a["kind"] == "Flow"] or [a for a in aspects if a["kind"] == "Fusion"]
     if flow:
         a = max(flow, key=lambda x: x["score"])
-        who = L.TRANSIT_VOICE[a["transit"]]
-        return (f"Your most beneficial alignment today is {who} {ASPECT_GERUND[a['aspect']]} "
-                f"{L.NATAL_POINT.get(a['target'], L.TRANSIT_VOICE.get(a['target'], ''))}, so flow with ease by "
-                f"{ALIGN_ACTION[a['transit']]}, and let the natural rhythm of the day carry you.")
+        other = L.NATAL_POINT.get(a["target"]) if a["type"] != "sky" else SHORT.get(a["target"], "")
+        return (f"Your most beneficial alignment today is {SHORT[a['transit']]} {ASPECT_GERUND[a['aspect']]} "
+                f"{other}, so flow with ease by {ALIGN_ACTION[a['transit']]}, and let the natural rhythm of the day carry you.")
     if aspects:
         a = max(aspects, key=lambda x: x["score"])
-        return (f"Your most beneficial alignment today is to move gently with {L.TRANSIT_VOICE[a['transit']]}, "
+        return (f"Your most beneficial alignment today is to move gently with {SHORT[a['transit']]}, "
                 f"{ALIGN_ACTION[a['transit']]} without forcing, and let the natural rhythm of the day carry you.")
     return "Your most beneficial alignment today is simply to rest in the natural rhythm of the day and let it carry you."
 
 
 def weather_story(day: dict, word: str) -> str:
-    """The same pattern every day (Kat, 2026-12-18):
-    Sun and Moon; houses and planets, closest planet to outer; five key aspects and
-    how long each lasts; minor aspects; one closing sentence on the day's most
-    beneficial alignment."""
+    """The same pattern every day (Kat, 2026-12-18), told as one flowing story:
+    Sun and Moon; the planets through your houses, closest to outer; five key
+    aspects and how long each lasts; the minor aspects; one closing sentence on
+    the day's most beneficial alignment. No digits: houses are spoken as words."""
     tradition = day["tradition"]
     tz = ZoneInfo(day["display_tz"])
     now = datetime.fromisoformat(day["when_utc"]).astimezone(tz)
@@ -192,50 +252,96 @@ def weather_story(day: dict, word: str) -> str:
     planets = {p["key"]: p for p in day["planets"]}
     out: list[str] = []
 
-    # 1. Sun and Moon.
+    # 1. Sun and Moon: the scene.
+    sun, m = planets["sun"], planets["moon"]
+    tone = L.SIGN_TONE.get(moon["sign"], "").split(",")[0].strip() or "changeable"
     out.append(f"Here is your astrology weather for {day['weekday']}.")
-    sun = planets["sun"]
-    out.append(f"The Sun is in {_sign(sun)}, lighting {spoken_house(sun['house_number'], tradition)}, "
-               f"so your focus turns to {_areas(sun['meaning'])}.")
-    tone = L.SIGN_TONE.get(moon["sign"], "").split(",")[0].strip()
-    out.append(f"The Moon is in {moon['sign']}, so the emotional climate runs {tone or 'changeable'}, "
-               f"under {MOON_PHASE_WEATHER.get(moon['phase'], 'a changing sky')}.")
-    if "nakshatra" in moon:
-        out.append(f"It moves through the nakshatra {moon['nakshatra']['name']}, ruled by {moon['nakshatra']['lord']}.")
-    m = planets["moon"]
-    out.append(f"It passes through {spoken_house(m['house_number'], tradition)}, so feelings gather around "
-               f"{_areas(m['meaning'])}.")
+    out.append(f"The Sun is in {_sign(sun)}, shining through {_house_phrase(sun['house_number'], tradition)}, "
+               f"so this is where your light wants to go today.")
+    nak = f", moving through the nakshatra {moon['nakshatra']['name']}," if "nakshatra" in moon else ""
+    out.append(f"The Moon is in {moon['sign']}{nak} under {MOON_PHASE_WEATHER.get(moon['phase'], 'a changing sky')}, "
+               f"and your feelings run {tone}. She passes through {_house_phrase(m['house_number'], tradition)}, "
+               f"so that is where your heart will tug at you.")
     if moon.get("void_of_course", {}).get("now"):
-        out.append("The Moon is void of course for now, a pause in the weather: good for rest and finishing, not for starting.")
+        out.append("For now the Moon is void of course, a pause in the weather that favors rest and finishing over starting.")
 
-    # 2. Houses and planets, closest planet to outer.
+    # 2. The planets through your houses, closest to outer, as one journey.
     out.append(PARA)
     out.append("Now the planets through your houses, from the closest out.")
-    for key in PLANET_ORDER:
-        if key in planets:
-            out.append(_planet_line(planets[key], tradition))
+    seen: dict[int, str] = {}
+    order = [k for k in PLANET_ORDER if k in planets]
+    for i, key in enumerate(order):
+        p = planets[key]
+        n = p["house_number"]
+        name = CHARACTER[key]
+        if n in seen:
+            line = (f"{_cap(name)}, is in {_sign(p)}, joining {seen[n]} in {spoken_house(n, tradition)}, "
+                    f"where it {DOES[key]} {HOUSE_LIFE[n]} too.")
+        else:
+            lead = "" if i == 0 else ("Further out, " if key in ("uranus", "rahu") else "")
+            verb = MOVE_VERB[i % len(MOVE_VERB)]
+            line = (f"{lead}{name if lead else _cap(name)}, is in {_sign(p)}, {verb} {spoken_house(n, tradition)}, "
+                    f"where it {DOES[key]} {HOUSE_LIFE[n]}.")
+        if p.get("retrograde"):
+            line += " It is moving backward for now, so revisit and review here rather than push ahead."
+        else:
+            line += f" {FEELS[key]}"
+        out.append(line)
+        seen.setdefault(n, SHORT[key])
 
     # 3. Five key aspects, strongest first, each with how long it lasts.
     ranked = sorted(day.get("all_aspects") or day["aspects"], key=lambda a: -a["score"])
     personal = [a for a in ranked if a["type"] == "transit-natal"]
-    key = personal[:KEY_ASPECTS]
-    if len(key) < KEY_ASPECTS:
-        key += [a for a in ranked if a["type"] == "sky"][:KEY_ASPECTS - len(key)]
+    key_aspects = personal[:KEY_ASPECTS]
+    if len(key_aspects) < KEY_ASPECTS:
+        key_aspects += [a for a in ranked if a["type"] == "sky"][:KEY_ASPECTS - len(key_aspects)]
     out.append(PARA)
-    if key:
-        out.append("Here are today's key aspects, and how long each one lasts.")
-        for a in key:
-            out.append(_influence(a, now, tz))
+    if key_aspects:
+        out.append("Here are today's key aspects, the threads that tie the story together, and how long each one lasts.")
+        for i, a in enumerate(key_aspects):
+            out.append(_key_aspect(a, i, now, tz))
 
-    # 4. Minor aspects: lighter influences, one short pass.
-    chosen = {id(a) for a in key}
+    # 4. Minor aspects: the quieter currents.
+    chosen = {id(a) for a in key_aspects}
     minor = [a for a in ranked if id(a) not in chosen][:MINOR_ASPECTS]
     if minor:
         out.append(PARA)
-        out.append(f"In the background, lighter influences: {_join([_minor(a, now, tz) for a in minor])}.")
+        out.append(f"Underneath it all, quieter currents move: {_join([_minor(a, now, tz) for a in minor])}.")
 
     # 5. One closing sentence: the most beneficial alignment.
     out.append(PARA)
-    out.append(_alignment(key, now, tz))
+    out.append(_alignment(key_aspects, now, tz))
     paragraphs = " ".join(s for s in out if s).split(PARA)
-    return "\n\n".join(p.strip() for p in paragraphs if p.strip())
+    text = "\n\n".join(p.strip() for p in paragraphs if p.strip())
+    return text[0].upper() + text[1:]
+
+
+def _sign(p: dict) -> str:
+    # pos looks like "12°34' Sagittarius" (plus " ℞"); keep only the sign word.
+    words = [w for w in p["pos"].replace("℞", "").split() if w.isalpha()]
+    return words[-1] if words else ""
+
+
+def weather_summary(day: dict) -> str:
+    """Today's energy: a short opening that sets the theme before the story."""
+    tz = ZoneInfo(day["display_tz"])
+    now = datetime.fromisoformat(day["when_utc"]).astimezone(tz)
+    moon = day["moon"]
+    planets = {p["key"]: p for p in day["planets"]}
+    personal = sorted([a for a in day["aspects"] if a["type"] == "transit-natal"] or day["aspects"], key=lambda a: -a["score"])
+    tone = L.SIGN_TONE.get(moon["sign"], "").split(",")[0].strip() or "changeable"
+    m = planets["moon"]
+    phase = moon["phase"] if "Moon" in moon["phase"] else f"{moon['phase']} Moon"
+    parts = [f"{day['weekday']} opens under a {phase} in {moon['sign']}, so feelings run {tone} "
+             f"and your heart turns toward {HOUSE_LIFE[m['house_number']]}."]
+    if personal:
+        a = personal[0]
+        target = L.NATAL_POINT.get(a["target"]) if a["type"] != "sky" else SHORT.get(a["target"], "")
+        parts.append(f"The main theme comes from {SHORT[a['transit']]} {ASPECT_GERUND[a['aspect']]} {target}, "
+                     f"{KIND_STORY[a['kind']]} of {L.TRANSIT_GIFT[a['transit']]} {_until(a, now, tz)}.")
+    if len(personal) > 1:
+        b = personal[1]
+        target = L.NATAL_POINT.get(b["target"]) if b["type"] != "sky" else SHORT.get(b["target"], "")
+        parts.append(f"Beside it, {SHORT[b['transit']]} {L.ASPECT_VERB[b['aspect']]} {target}, adding {L.TRANSIT_GIFT[b['transit']]}.")
+    parts.append("Here is how it all fits together.")
+    return " ".join(parts)

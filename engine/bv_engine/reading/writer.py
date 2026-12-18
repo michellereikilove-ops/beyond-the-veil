@@ -16,7 +16,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from . import language as L
-from .weather import weather_story
+from .weather import weather_story, weather_summary
 
 log = logging.getLogger(__name__)
 
@@ -161,17 +161,7 @@ def template_reading(day: dict, facts: dict) -> WrittenReading:
     quote = _pick(top, seed)
 
     moon = day["moon"]
-    parts = []
-    if moon_aspect:
-        parts.append(_sentence(moon_aspect))
-    else:
-        parts.append(f"The Moon moves through {moon['sign']} today, a {moon['phase'].lower()}.")
-    moon_house = next(p for p in day["planets"] if p["key"] == "moon")
-    parts.append(f"It travels through your {moon_house['house']} house, so today's mood gathers around {moon_house['meaning'].lower()}.")
-    for a in [x for x in aspects if x is not moon_aspect][:3]:
-        parts.append(_sentence(a))
-    parts.append("Move gently, and let what you feel come before what you decide.")
-    todays = " ".join(parts)
+    todays = weather_summary(day)
 
     contemplation = {
         "Tension": "Sit with this: what is this friction asking me to grow into?",
@@ -234,6 +224,11 @@ key aspects, strongest first, each with what it stirs and how long the influence
 ("for a few hours this afternoon", "until Saturday", "until late March"); (4) the minor aspects, the
 lighter influences, in a sentence or two; (5) end with ONE single sentence naming the day's most
 beneficial alignment and how to flow with ease and use the natural rhythm of the energy.
+Write it as ONE flowing story line, not a list: give each planet a character (Mercury the
+messenger, Saturn the patient builder), say which house it moves through, what energy it brings to
+that part of life, and how that feels or what it asks of her; let one paragraph lead into the next.
+TODAY'S (the summary) opens the story: a few sentences that set the day's theme, which the narrator
+reads first, so do not repeat it word for word in the Story.
 Speak houses as ordinals with their name, for example "your tenth house, Career" (Vedic: "your
 tenth house, Karma, the house of Career"). Weather imagery is welcome but the astrology must stay
 clear. No degrees, orbs or dense numbers (no digits at all). Around 350 to 480 words.
