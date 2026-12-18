@@ -55,7 +55,7 @@ export default function SettingsPage() {
   const today = day ? new Date(day + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "";
 
   return (
-    <Shell kicker="Settings" title="Notifications">
+    <Shell kicker="Alerts, voice and account" title="Settings">
       <main className="main" style={{ gap: 18 }}>
         <section aria-labelledby="pv-h" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <p id="pv-h" className="label">Today’s alerts</p>
