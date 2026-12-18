@@ -4,9 +4,9 @@ import { Logo, Nav } from "./Nav";
 import type { Tradition } from "@/lib/types";
 
 /** Page frame shared by every screen: starfield, side rail or bottom bar, header. */
-export function Shell({ kicker, title, sub, tradition, onTradition, children, shoot }: {
+export function Shell({ kicker, title, sub, tradition, onTradition, children, shoot, actions }: {
   kicker: string; title: string; sub?: React.ReactNode; tradition?: Tradition;
-  onTradition?: (t: Tradition) => void; children: React.ReactNode; shoot?: string;
+  onTradition?: (t: Tradition) => void; children: React.ReactNode; shoot?: string; actions?: React.ReactNode;
 }) {
   return (
     <div className="shell">
@@ -20,7 +20,12 @@ export function Shell({ kicker, title, sub, tradition, onTradition, children, sh
         {shoot && <span className="shoot" aria-hidden="true" key={shoot} />}
         <div className="column">
           <header style={{ display: "flex", flexDirection: "column", gap: 14, padding: "20px 22px 6px" }}>
-            <span className="mobile-logo"><Logo /></span>
+            {actions ? (
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                <span className="mobile-logo"><Logo /></span>
+                <span style={{ display: "flex", gap: 8, marginLeft: "auto" }}>{actions}</span>
+              </div>
+            ) : <span className="mobile-logo"><Logo /></span>}
             <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 10 }}>
               <div>
                 <p style={{ margin: 0, font: "500 13px var(--body)", color: "var(--muted)" }}>{kicker}</p>

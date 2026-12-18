@@ -73,8 +73,12 @@ scored both ways and averaged.
 `engine/profiles/kat.json`. The birth time is local clock time and converted to
 UTC with the IANA time zone database. On 25 Sept 1990 Missouri was on Central
 Daylight Time, so 5:20 PM = 22:20 UTC (Aquarius rising). If the time was really
-Central Standard Time, set `"utc_offset": "-06:00"` (Pisces rising) and delete
-`engine/cache/`.
+Central Standard Time, pick "Standard" under "The clock at birth showed" on the
+birth-data screen (`/welcome/setup`), which saves `"utc_offset": "-06:00"`
+(Pisces rising).
+
+The birth-data screen saves to `engine/profiles/<name>.local.json`, which is
+gitignored and wins over the committed file.
 
 Times on the Today screen are shown in the profile's time zone; set
 `BV_DISPLAY_TZ` (for example `America/New_York`) to change it.
@@ -111,6 +115,23 @@ outer-planet transits (grouped across retrograde passes), eclipses, Jupiter and 
 stations and ingresses, Mercury retrograde periods, and in Vedic mode the dasha periods
 that begin. The theme word and overview paragraph are written by Claude when a key is set,
 otherwise by the template writer. Forecasts are cached in `engine/cache/`.
+
+## Journal, notifications, widgets, narrator
+
+- **Journal** (`/journal`): reflections written on Today are saved in this
+  browser (localStorage) with the day's Word and its main transits, and can be
+  filtered (New Moons, Full Moons, retrogrades, planet days) or exported as JSON.
+- **Notifications** (`/settings`): `GET /api/alerts` lists the day's possible
+  alerts (morning Word, station tomorrow, void Moon, exact personal transit,
+  New/Full Moon). The app keeps at most 3 a day, moves anything before 7 AM to
+  7 AM and skips 10 PM to 7 AM. They are shown by the browser while the app is
+  open or installed; true push when the app is closed needs a hosted push
+  server or the app-store build.
+- **Widgets**: `GET /api/widget` feeds the small and medium widget previews.
+  Real home and lock screen widgets come with the app-store packaging.
+- **Narrator**: Selene, Aurora and Nyx are pace and pitch settings on the
+  device's own speech voices (pick the exact voice in Settings), until a cloud
+  voice is chosen.
 
 ## Tests
 

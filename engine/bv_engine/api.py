@@ -14,12 +14,13 @@ from pydantic import BaseModel, Field, field_validator
 from . import ephemeris as E
 from .chart import natal_chart
 from .events import dt_of
+from .alerts import KINDS as ALERT_KINDS, MAX_PER_DAY, alerts_for, widget_for
 from .guide import guide
 from .forecast import month_forecast, personal_year, year_forecast
 from .planner import month_view, week_view
 from .people import RELATIONSHIPS, birth_of, delete_person, get_person, list_people, save_person
 from .places import search_places
-from .profile import BirthData, load_profile
+from .profile import BirthData, load_profile, save_profile
 from .reading.pair import write_pair
 from .reading.writer import QUOTES_BY_ID, has_claude_credentials
 from .synastry import synastry
@@ -30,7 +31,7 @@ app = FastAPI(title="BEYONDtheVEIL engine", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("BV_CORS_ORIGINS", "http://localhost:3000").split(","),
-    allow_methods=["GET", "POST", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -75,6 +76,75 @@ def get_chart(profile: str = "kat", tradition: str = Tradition, overlay: bool = 
         out["sky"] = [{k: p[k] for k in ("key", "g", "name", "lon", "pos", "house", "house_number", "retrograde")} for p in day["planets"]]
         out["sky_date"] = day["local_date"]
     return out
+
+
+class ProfileIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    time: str | None = Field(default=None, pattern=r"^\d{2}:\d{2}$")
+    time_unknown: bool = False
+    place: str = Field(min_length=1, max_length=120)
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    tz: str
+    utc_offset: str | None = Field(default=None, pattern=r"^[+-]\d{2}:\d{2}$")
+
+    @field_validator("tz")
+    @classmethod
+    def known_zone(cls, v: str) -> str:
+        if v not in available_timezones():
+            raise ValueError("unknown time zone")
+        return v
+
+    @field_validator("date")
+    @classmethod
+    def real_date(cls, v: str) -> str:
+        d = date_cls.fromisoformat(v)
+        if not (1800 <= d.year <= 2399):
+            raise ValueError("date outside the ephemeris range (1800-2399)")
+        return v
+
+
+@app.get("/api/profile")
+def get_profile(profile: str = "kat"):
+    """Your own birth data, with the clock offset that applied at birth."""
+    b = _profile(profile)
+    d = b.to_dict()
+    d["offset_used"] = b.birth_local().strftime("%z")[:3] + ":" + b.birth_local().strftime("%z")[3:]
+    d["zone_abbr"] = b.birth_local().tzname()
+    return d
+
+
+@app.put("/api/profile")
+def put_profile(p: ProfileIn, profile: str = Query("kat", pattern=r"^[a-z0-9_-]{1,40}$")):
+    if not p.time_unknown and not p.time:
+        raise HTTPException(422, "Give a birth time or tick 'time unknown'")
+    birth = BirthData(
+        name=p.name.strip(), date=p.date, time=p.time if not p.time_unknown else "12:00", place=p.place,
+        lat=p.lat, lon=p.lon, tz=p.tz, utc_offset=p.utc_offset, time_unknown=p.time_unknown,
+    )
+    save_profile(profile, birth)
+    return get_profile(profile)
+
+
+@app.get("/api/alerts")
+def get_alerts(profile: str = "kat", tradition: str = Tradition,
+               date: str | None = Query(None, pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    """Notifications that are due on a day (the app applies toggles, quiet hours and the limit)."""
+    birth = _profile(profile)
+    tz = display_zone(birth)
+    day = date_cls.fromisoformat(date) if date else _today_local(birth)
+    reading = today(birth, tradition, day.isoformat())
+    return {"date": day.isoformat(), "kinds": ALERT_KINDS, "max_per_day": MAX_PER_DAY,
+            "alerts": alerts_for(birth, tradition, tz, day, reading)}
+
+
+@app.get("/api/widget")
+def get_widget(profile: str = "kat", tradition: str = Tradition):
+    birth = _profile(profile)
+    tz = display_zone(birth)
+    day = _today_local(birth)
+    return widget_for(birth, tradition, tz, day, today(birth, tradition, day.isoformat()))
 
 
 @app.get("/api/guide")

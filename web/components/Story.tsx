@@ -1,25 +1,20 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-
-// Until the narrator voice is chosen (Google Chirp 3 HD or ElevenLabs), the story is
-// read with the device's own speech voice, preferring a soft female voice.
-const PREFERRED = /(samantha|victoria|karen|moira|tessa|serena|zira|aria|jenny|libby|sonia|female|google uk english female)/i;
-
-function pickVoice(): SpeechSynthesisVoice | null {
-  const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
-  return voices.find((v) => PREFERRED.test(v.name)) ?? voices[0] ?? null;
-}
+import { getNarrator, narrate } from "@/lib/narrator";
 
 export function Story({ text, title = "The story of today", listenText = "Listen to today’s story" }: { text: string; title?: string; listenText?: string }) {
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [supported, setSupported] = useState(true);
+  const [narrator, setNarrator] = useState("Selene");
   const utter = useRef<SpeechSynthesisUtterance | null>(null);
   const minutes = Math.max(1, Math.round(text.split(/\s+/).length / 130));
 
   useEffect(() => {
     setSupported(typeof window !== "undefined" && "speechSynthesis" in window);
+    setNarrator(getNarrator().name);
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     };
@@ -45,11 +40,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
       return;
     }
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice();
-    if (v) u.voice = v;
-    u.rate = 0.88;
-    u.pitch = 1.0;
+    const u = narrate(text);
     u.onboundary = (e) => setProgress(Math.min(1, e.charIndex / text.length));
     u.onend = () => {
       setPlaying(false);
@@ -86,7 +77,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           <div style={{ height: 4, borderRadius: 2, background: "rgba(159,176,191,.25)" }}>
             <div style={{ height: 4, borderRadius: 2, width: `${Math.round(progress * 100)}%`, background: "#e2b65c" }} />
           </div>
-          <span className="muted" style={{ font: "400 12px var(--body)" }}>Read by your device’s voice for now. The narrator voice comes next.</span>
+          <span className="muted" style={{ font: "400 12px var(--body)" }}>Read by {narrator} · <Link href="/settings#narrator">change voice</Link></span>
         </div>
       </div>
       <p style={{ margin: 0, font: "400 15px/1.7 var(--body)" }}>{text}</p>
