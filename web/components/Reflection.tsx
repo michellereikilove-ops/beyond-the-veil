@@ -69,10 +69,20 @@ export function Reflection({ date, word, tags, keys, prompt, tradition, children
   return (
     <section aria-labelledby="jo-h">
       <p id="jo-h" className="sr-only">{evening ? "Evening close" : "Your reflection"}</p>
-      <div className="card" style={{ gap: 16 }}>
-        {/* Energy check-in: the four elements, two energies each. */}
-        <div role="group" aria-labelledby="mood-h" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-          <p id="mood-h" style={{ margin: 0, font: "italic 500 18px/1.3 var(--display)", color: "var(--cream)" }}>Where is your energy right now?</p>
+      <div className="card journal-card">
+        {children}
+
+        {evening && text.trim() && (
+          <p style={{ margin: 0, font: "400 13px/1.5 var(--body)", color: "var(--muted)" }}>
+            <span style={{ color: "var(--soft)" }}>This morning you wrote:</span> {text.length > 180 ? `${text.slice(0, 180)}…` : text}
+          </p>
+        )}
+        <textarea className="journal" rows={4} value={value} aria-label={evening ? "Close the day" : "Your reflection"}
+          placeholder={evening ? "Close the day…" : "Begin here…"}
+          onChange={(e) => { setValue(e.target.value); setSaved(false); }} />
+        {/* Energy check-in after the writing (Kat, 2026-12-18): the four elements, two energies each. */}
+        <div role="group" aria-labelledby="mood-h" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, paddingTop: 22, borderTop: "1px solid rgba(226,182,92,.14)" }}>
+          <p id="mood-h" style={{ margin: 0, font: "italic 500 18px/1.3 var(--display)", color: "var(--cream)" }}>How does your energy feel?</p>
           <div className="energy-grid">
             {ELEMENTS.map((el) => (
               <div key={el.name} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
@@ -98,18 +108,11 @@ export function Reflection({ date, word, tags, keys, prompt, tradition, children
           )}
         </div>
 
-        {children}
-
-        {evening && text.trim() && (
-          <p style={{ margin: 0, font: "400 13px/1.5 var(--body)", color: "var(--muted)" }}>
-            <span style={{ color: "var(--soft)" }}>This morning you wrote:</span> {text.length > 180 ? `${text.slice(0, 180)}…` : text}
-          </p>
-        )}
-        <textarea className="journal" rows={4} value={value} aria-label={evening ? "Close the day" : "Your reflection"}
-          placeholder={evening ? "Close the day…" : "Begin here…"}
-          onChange={(e) => { setValue(e.target.value); setSaved(false); }} />
         <div style={{ display: "flex", justifyContent: "center" }}>
-          <button type="button" className="btn-gold" onClick={save} disabled={!canSave}>{saved ? "Saved ✓" : "Save to journal"}</button>
+          <button type="button" className="btn-save" onClick={save} disabled={!canSave} data-saved={saved || undefined}>
+            <svg width="12" height="12" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M0,-6 L1.6,-1.6 6,0 1.6,1.6 0,6 -1.6,1.6 -6,0 -1.6,-1.6Z" fill="currentColor" /></svg>
+            {saved ? "Saved to your journal" : "Save reflection"}
+          </button>
         </div>
         {error && <p role="alert" style={{ margin: 0, color: "#f0a0a0", font: "500 13px var(--body)" }}>Not saved: {error}</p>}
       </div>

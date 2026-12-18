@@ -265,7 +265,7 @@ button.tl-item[aria-pressed="true"] { border-color: rgba(226,182,92,.5); backgro
   border-radius: 999px; border: 1px solid color-mix(in srgb, var(--el) 35%, transparent); background: rgba(6,11,22,.5);
   color: var(--soft); font: 500 12px var(--body); cursor: pointer; transition: all .25s;
 }
-.energy:hover { border-color: var(--el); color: var(--cream); }
+@media (hover: hover) { .energy:hover { border-color: var(--el); color: var(--cream); } }
 .energy-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--el); opacity: .6; flex: none; }
 .energy[aria-pressed="true"] {
   border-color: var(--el); color: var(--cream); background: color-mix(in srgb, var(--el) 22%, rgba(6,11,22,.6));
@@ -300,3 +300,17 @@ button.tl-item[aria-pressed="true"] { border-color: rgba(226,182,92,.5); backgro
 }
 .rf-title::after { background: linear-gradient(90deg, rgba(226,182,92,.55), transparent); }
 .rf-fold { background: none; border: 0; padding: 6px 0; cursor: pointer; }
+
+/* Journal box (Kat, 2026-12-18): more air, and a quieter gold save in the halo style. */
+.journal-card { padding: 28px 24px 26px; gap: 22px; }
+.journal-card textarea.journal { min-height: 132px; padding: 16px 18px; line-height: 1.6; }
+.btn-save {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 28px;
+  border-radius: 999px; border: 1px solid rgba(243,212,143,.7); cursor: pointer;
+  background: radial-gradient(120% 140% at 50% 0%, rgba(226,182,92,.22), rgba(226,182,92,.04) 70%);
+  color: var(--gold-light); font: 600 12px var(--body); letter-spacing: .2em; text-transform: uppercase;
+  box-shadow: 0 0 18px rgba(226,182,92,.18), inset 0 0 12px rgba(226,182,92,.12); transition: all .3s;
+}
+.btn-save:hover:not(:disabled) { border-color: var(--gold-light); box-shadow: 0 0 26px rgba(226,182,92,.35), inset 0 0 14px rgba(226,182,92,.2); }
+.btn-save:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.btn-save[data-saved] { border-color: rgba(226,182,92,.35); color: #c9b58a; box-shadow: none; background: none; }
