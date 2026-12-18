@@ -20,8 +20,8 @@ const PATH_D = STOPS.map((p, i) => {
   return `C${mx.toFixed(1)},${q.y.toFixed(1)} ${mx.toFixed(1)},${p.y.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`;
 }).join(" ");
 
-export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false, lead }: {
-  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean; lead?: React.ReactNode;
+export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false, lead, heading }: {
+  text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean; lead?: React.ReactNode; heading?: string;
 }) {
   // On Today the written story stays folded away until asked for (Kat, 2026-12-18).
   const [showText, setShowText] = useState(!collapsible);
@@ -81,6 +81,15 @@ export function Story({ text, title = "The story of today", listenText = "Listen
         <p id="s-h" className="label">{title}</p>
       </div>
       )}
+      {/* Heading that mirrors the Moon card's: display title, gold caps line (Kat, 2026-12-18). */}
+      {heading && (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
+          <h2 style={{ margin: 0, font: "600 26px/1.1 var(--display)", color: "var(--cream)" }}>{heading}</h2>
+          <p style={{ margin: 0, font: "600 12px var(--body)", letterSpacing: ".16em", textTransform: "uppercase", color: "var(--gold)" }}>
+            {minutes} min listen · {narrator}
+          </p>
+        </div>
+      )}
       {lead}
       {/* Celestial player (Kat, 2026-12-18): a compact orb beside a star path of the
           day's planets, in the order the story visits them. The path draws in gold
@@ -120,7 +129,7 @@ export function Story({ text, title = "The story of today", listenText = "Listen
       </div>
       {!supported && <span style={{ font: "600 13px var(--body)", color: "var(--cream)", textAlign: "center" }}>Listening isn’t available in this browser</span>}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 12px" }}>
-        <span className="muted" style={{ font: "400 12px var(--body)" }}>{minutes} min · {narrator} · <Link href="/settings#narrator">voice</Link></span>
+        <span className="muted" style={{ font: "400 12px var(--body)" }}>{heading ? <Link href="/settings#narrator">Change voice</Link> : <>{minutes} min · {narrator} · <Link href="/settings#narrator">voice</Link></>}</span>
       {collapsible && (
         <button type="button" onClick={() => setShowText(!showText)} aria-expanded={showText} aria-controls="story-text"
           style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", padding: "2px 8px",

@@ -62,7 +62,7 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects, tradition, set
           On a phone the two stack, Moon first. */}
       <div className="today-top">
         <MoonCard r={r} />
-        <Story text={r.story} title="" listenText="" intro={r.todays} collapsible lead={<MoonHeadline r={r} />} />
+        <Story text={r.story} title="" listenText="" intro={r.todays} collapsible heading="Today’s Story" lead={<MoonHeadline r={r} />} />
       </div>
 
       {/* Sky over your chart */}
