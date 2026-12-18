@@ -171,6 +171,7 @@ export interface SkyEvent {
   house?: number;
   house_label?: string;
   eclipse?: "solar" | "lunar";
+  phase?: string;
 }
 
 export interface CalendarDay { date: string; dow: string; n: number; events: SkyEvent[] }

@@ -12,13 +12,17 @@ Built so far:
 - **Milestone 3**: the **Calendar** (Week rows with a "Plan this week" summary, Month grid with
   colored event dots and retrograde bars) and the **Forecast** (Month overview with a theme word,
   and your personal year from birthday to birthday on a timeline).
+  Since then the two are **one page** (Calendar): Week, Month and Year. Month shows the theme
+  word, the calendar grid with the chosen day's events, the month's summary, then Key dates and
+  Retrogrades as folds. Year is the personal year; tapping any date opens it in the month grid.
+  `/forecast` now redirects there.
 - **Milestone 4**: the **Guide** (what each planet and house means, with Western and Vedic notes,
   and an "In your chart" line computed from your natal chart: sign, house, nakshatra, dignity,
   planets in each house and where its ruler sits).
 
 ```
 engine/   Python chart engine (Swiss Ephemeris via pyswisseph) + FastAPI + daily reading writer
-web/      Next.js app (Today, Chart, Synastry, Calendar, Forecast, Guide)
+web/      Next.js app (Today, Chart, Synastry, Calendar + Forecast, Guide)
 ```
 
 ## Run it
@@ -171,6 +175,12 @@ Google Cloud account with billing turned on (a card on file) and a project.
 3. On Android: open the link in Chrome, sign in, then menu > Add to Home screen.
 
 To update later: `cd beyond-the-veil && git pull && bash deploy/cloudrun.sh`.
+
+**Automatic updates (optional, one time):** in Cloud Shell run
+`cd ~/beyond-the-veil && git pull && bash deploy/setup-autodeploy.sh`. After that,
+every merge of app code to `main` redeploys through the GitHub Actions workflow
+`.github/workflows/deploy.yml` (Workload Identity Federation, no stored keys;
+builds count against Cloud Build's free minutes).
 
 ## Journal, notifications, widgets, narrator
 
