@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
 import { Reflection } from "@/components/Reflection";
 import { WordHero } from "@/components/WordHero";
-import { TodayActions } from "@/components/TodayActions";
 import { api } from "@/lib/api";
 import { journalTags } from "@/lib/journalTags";
 import type { TodayReading } from "@/lib/types";
@@ -31,7 +30,7 @@ export default function ReflectPage() {
   const r = reading && reading.tradition === tradition ? reading : null;
   return (
     <Shell kicker={r?.weekday ?? "\u00a0"} title="Reflect" tradition={tradition} onTradition={setTradition}
-      shoot={r ? `${r.date}-${r.tradition}` : undefined} actions={<TodayActions />}>
+      shoot={r ? `${r.date}-${r.tradition}` : undefined}>
       {error ? <EngineError error={error} /> : !r ? <Loading /> : <Body r={r} />}
     </Shell>
   );

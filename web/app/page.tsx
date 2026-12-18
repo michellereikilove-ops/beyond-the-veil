@@ -2,14 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { EngineError, Loading, Shell } from "@/components/Shell";
-import { TodayActions } from "@/components/TodayActions";
+import { EngineError, Loading, Shell, TraditionToggle } from "@/components/Shell";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
 import { MoonCard } from "@/components/MoonCard";
 import { Story } from "@/components/Story";
 import { glyph, SIGN_GLYPH } from "@/lib/glyph";
 import { api, fmtMonth } from "@/lib/api";
-import type { TodayReading } from "@/lib/types";
+import type { TodayReading, Tradition } from "@/lib/types";
 import { useTradition } from "@/lib/useTradition";
 
 export default function TodayPage() {
@@ -45,15 +44,15 @@ export default function TodayPage() {
   const r = reading && reading.tradition === tradition ? reading : null;
 
   return (
-    <Shell kicker={"\u00a0"} title="Today" tradition={tradition} onTradition={setTradition}
-      actions={<TodayActions />}>
-      {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} openAspects={openAspects} setOpenAspects={setOpenAspects} />}
+    <Shell kicker={"\u00a0"} title="Today">
+      {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} openAspects={openAspects} setOpenAspects={setOpenAspects} tradition={tradition} setTradition={setTradition} />}
     </Shell>
   );
 }
 
-function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
+function Reading({ r, open, setOpen, openAspects, setOpenAspects, tradition, setTradition }: {
   r: TodayReading; open: boolean; setOpen: (v: boolean) => void; openAspects: boolean; setOpenAspects: (v: boolean) => void;
+  tradition: Tradition; setTradition: (t: Tradition) => void;
 }) {
   const vedic = r.tradition === "vedic";
   return (
@@ -64,6 +63,8 @@ function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
 
       {/* Sky over your chart */}
       <section className="card" aria-label="Today’s sky over your chart">
+        {/* Western / Vedic lives with the chart it changes (Kat, 2026-12-18). */}
+        <div style={{ display: "flex", justifyContent: "center" }}><TraditionToggle tradition={tradition} onTradition={setTradition} /></div>
         {vedic ? (
           <NorthIndianChart
             natal={r.natal.planets.map((p) => ({ key: p.key, g: p.glyph, house: p.house }))}
