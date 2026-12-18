@@ -4,6 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getNarrator, narrate } from "@/lib/narrator";
 
+/** Fixed starlight wave: a soft swell that rises to the middle, with gentle variation. */
+const WAVE = Array.from({ length: 40 }, (_, i) => {
+  const swell = Math.sin((i / 39) * Math.PI);
+  const ripple = 0.5 + 0.5 * Math.sin(i * 1.7) * Math.cos(i * 0.6);
+  return Math.max(0.14, 0.18 + 0.82 * swell * (0.45 + 0.55 * ripple));
+});
+
 export function Story({ text, title = "The story of today", listenText = "Listen to today’s astrology weather", intro, collapsible = false }: {
   text: string; title?: string; listenText?: string; intro?: string; collapsible?: boolean;
 }) {
@@ -66,29 +73,49 @@ export function Story({ text, title = "The story of today", listenText = "Listen
         <span className="muted" style={{ font: "500 12px var(--body)" }}>{minutes} min listen</span>
       </div>
       )}
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <button type="button" onClick={toggle} disabled={!supported}
-          aria-label={playing ? "Pause the story" : "Listen to the story"}
-          style={{ flex: "none", width: 56, height: 56, borderRadius: "50%", border: "1px solid #f3d48f", background: "#e2b65c",
-            color: "#0a1424", cursor: supported ? "pointer" : "not-allowed", display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 0 22px rgba(226,182,92,.45)" }}>
-          {playing ? (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
-          ) : (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
-          )}
-        </button>
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
-          {(listenText || !supported) && (
-            <span style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>
-              {!supported ? "Listening isn’t available in this browser" : playing ? "Playing…" : listenText}
-            </span>
-          )}
-          <div style={{ height: 4, borderRadius: 2, background: "rgba(159,176,191,.25)" }}>
-            <div style={{ height: 4, borderRadius: 2, width: `${Math.round(progress * 100)}%`, background: "#e2b65c" }} />
-          </div>
-          <span className="muted" style={{ font: "400 12px var(--body)" }}>{!title && `${minutes} min listen · `}Read by {narrator} · <Link href="/settings#narrator">change voice</Link></span>
+      {/* Celestial player (Kat, 2026-12-18): a glowing orb with a progress ring of
+          stars, and a wave of starlight that fills in gold as the story is read. */}
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "6px 0 2px" }}>
+        <div style={{ position: "relative", width: 112, height: 112 }}>
+          <svg aria-hidden="true" width="112" height="112" viewBox="0 0 112 112" style={{ position: "absolute", inset: 0 }}>
+            <circle cx="56" cy="56" r="52" fill="none" stroke="rgba(159,176,191,.18)" strokeWidth="2" />
+            {Array.from({ length: 12 }, (_, i) => {
+              const t = (i / 12) * Math.PI * 2 - Math.PI / 2;
+              const lit = i / 12 < progress;
+              return <circle key={i} cx={56 + 52 * Math.cos(t)} cy={56 + 52 * Math.sin(t)} r={i % 3 === 0 ? 2.4 : 1.5}
+                fill={lit ? "#f3d48f" : "rgba(159,176,191,.45)"} />;
+            })}
+            <circle cx="56" cy="56" r="52" fill="none" stroke="#e2b65c" strokeWidth="2.4" strokeLinecap="round"
+              strokeDasharray={`${progress * 2 * Math.PI * 52} ${2 * Math.PI * 52}`} transform="rotate(-90 56 56)"
+              style={{ filter: "drop-shadow(0 0 6px rgba(226,182,92,.7))", transition: "stroke-dasharray .4s linear" }} />
+          </svg>
+          <button type="button" onClick={toggle} disabled={!supported} className={playing ? "orb playing" : "orb"}
+            aria-label={playing ? "Pause the story" : "Listen to the story"}
+            style={{ position: "absolute", inset: 16, borderRadius: "50%", border: "1px solid #f3d48f",
+              background: "radial-gradient(circle at 38% 32%, #f8e2a8 0%, #e2b65c 55%, #b8893a 100%)",
+              color: "#0a1424", cursor: supported ? "pointer" : "not-allowed", display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 0 28px rgba(226,182,92,.5), inset 0 -6px 14px rgba(120,80,20,.35)" }}>
+            {playing ? (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+            ) : (
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ marginLeft: 3 }}><path d="M7 4.5v15l13-7.5z" /></svg>
+            )}
+          </button>
         </div>
+        <div aria-hidden="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 3, height: 34, width: "100%", maxWidth: 320 }}>
+          {WAVE.map((h, i) => {
+            const lit = (i + 0.5) / WAVE.length <= progress;
+            return <span key={i} className={playing ? "wave-bar on" : "wave-bar"}
+              style={{ width: 3, height: `${Math.round(h * 100)}%`, borderRadius: 2, animationDelay: `${(i % 7) * 0.11}s`,
+                background: lit ? "#f3d48f" : "rgba(159,176,191,.35)", boxShadow: lit ? "0 0 6px rgba(243,212,143,.7)" : "none" }} />;
+          })}
+        </div>
+        {(listenText || !supported) && (
+          <span style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>
+            {!supported ? "Listening isn’t available in this browser" : playing ? "Playing…" : listenText}
+          </span>
+        )}
+        <span className="muted" style={{ font: "400 12px var(--body)", textAlign: "center" }}>{!title && `${minutes} min listen · `}Read by {narrator} · <Link href="/settings#narrator">change voice</Link></span>
       </div>
       {/* One story: the day's summary flows straight into the weather report. */}
       {collapsible && (
