@@ -222,3 +222,13 @@ export interface ForecastYear {
   writer: "claude" | "template"; items: ForecastItem[]; axis: string[]; return_ascendant: string;
   year: number; prev: number; next: number;
 }
+
+export interface GuideEntry {
+  id: string; g: string; name: string; vedic: string; keys: string; rules: string; body: string; yours: string;
+  in_chart?: boolean;
+}
+
+export interface GuideResponse {
+  tradition: Tradition; planets: GuideEntry[]; houses: GuideEntry[]; note: string | null;
+  house_system: string; zodiac: string;
+}
