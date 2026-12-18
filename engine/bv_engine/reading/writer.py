@@ -1,0 +1,313 @@
+"""Turns computed transits into Kat's daily reading.
+
+Pipeline (from the foundation plan): compute -> score in code -> write -> check
+facts in code -> deliver. The writer is Claude when an API credential is set;
+otherwise a built-in template writes the same sections so the app always works.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import os
+import re
+from pathlib import Path
+
+from pydantic import BaseModel, Field
+
+from . import language as L
+
+log = logging.getLogger(__name__)
+
+QUOTES = json.loads((Path(__file__).parent / "quotes.json").read_text())["quotes"]
+QUOTES_BY_ID = {q["id"]: q for q in QUOTES}
+
+MODEL = os.environ.get("BV_MODEL", "claude-opus-5-5")
+
+# ---------------------------------------------------------------------------
+# Shapes
+
+
+class AspectNote(BaseModel):
+    title: str = Field(description="The aspect title exactly as given in the facts")
+    note: str = Field(description="One or two short sentences on what this means for her, no numbers")
+
+
+class Practice(BaseModel):
+    crystal: str
+    crystal_why: str
+    color: str
+    color_hex: str = Field(description="A hex color like #8a3b2e")
+    color_why: str
+    breath_title: str = Field(description="e.g. 'Breath · 4 minutes'")
+    breath: str
+    small_act: str
+
+
+class WrittenReading(BaseModel):
+    word: str = Field(description="ONE capitalized word embodying the day's energy for this natal chart")
+    quote_id: str = Field(description="id of one quote from the supplied quote library")
+    todays: str = Field(description="Executive summary paragraph connecting the elements")
+    contemplation: str = Field(description="One short question for contemplation of Self")
+    story: str = Field(description="Story version of the recap, for narration aloud")
+    aspect_notes: list[AspectNote]
+    practice: Practice
+
+
+# ---------------------------------------------------------------------------
+# Fact checks (run on every reading, Claude or template)
+
+DISCLAIMER_RE = re.compile(r"entertainment|not (?:a substitute|professional|medical|financial) advice|for fun only", re.I)
+NUMBER_RE = re.compile(r"\d|°|\borb\b|degree", re.I)
+
+
+def check_reading(r: WrittenReading, facts: dict) -> list[str]:
+    problems = []
+    if not re.fullmatch(r"[A-Z][A-Z\-]*", r.word or ""):
+        problems.append("word must be one capitalized word")
+    if r.quote_id not in QUOTES_BY_ID:
+        problems.append(f"quote_id {r.quote_id!r} is not in the verified library")
+    if NUMBER_RE.search(r.story):
+        problems.append("story contains numbers, degrees or orbs")
+    for field in (r.todays, r.story, r.contemplation):
+        if DISCLAIMER_RE.search(field):
+            problems.append("contains an entertainment or advice disclaimer")
+    titles = {a["title"] for a in facts["key_aspects"]}
+    for n in r.aspect_notes:
+        if n.title not in titles:
+            problems.append(f"aspect note for unknown aspect {n.title!r}")
+    # Every planet the summary names must be in today's sky or the natal chart.
+    names = {"Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Rahu", "Ketu"}
+    present = {p["name"] for p in facts["sky"]} | {p["name"] for p in facts["natal_planets"]}
+    present |= {L.TRANSIT_VOICE.get(a["target"], "").replace("the ", "").capitalize() for a in facts["key_aspects"]}
+    for name in names:
+        if re.search(rf"\b{name}\b", r.todays) and name not in present:
+            problems.append(f"summary mentions {name}, which is not in the chart")
+    return problems
+
+
+# ---------------------------------------------------------------------------
+# Facts sheet
+
+
+def build_facts(day: dict) -> dict:
+    natal = day["natal"]
+    return {
+        "date": day["local_date"],
+        "weekday": day["weekday"],
+        "tradition": day["tradition"],
+        "zodiac": natal["zodiac"],
+        "house_system": natal["house_system"],
+        "natal_ascendant": natal["ascendant"]["sign"],
+        "natal_planets": [
+            {"name": p["name"], "sign": p["sign"], "house": p["house_label"]} for p in natal["planets"]
+        ],
+        "dasha": natal.get("dasha"),
+        "moon_nakshatra_natal": natal.get("moon_nakshatra"),
+        "sky": [
+            {"name": p["name"], "position": p["pos"], "natal_house": p["house"], "house_theme": p["meaning"]}
+            for p in day["planets"]
+        ],
+        "moon_today": {k: day["moon"][k] for k in ("title", "sign", "phase", "waxing") if k in day["moon"]}
+        | ({"nakshatra": day["moon"]["nakshatra"]} if "nakshatra" in day["moon"] else {}),
+        "key_aspects": [
+            {
+                "title": a["title"], "kind": a["kind"], "span": a["span"], "dates": a["dates"],
+                "peak": a["peak_text"], "applying": a.get("applying"),
+                "transit": a["transit"], "target": a["target"], "aspect": a["aspect"], "type": a["type"],
+            }
+            for a in day["aspects"]
+        ],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Template writer (no network needed)
+
+
+def _pick(options: list, seed: str):
+    h = int(hashlib.sha256(seed.encode()).hexdigest(), 16)
+    return options[h % len(options)]
+
+
+def _sentence(a: dict) -> str:
+    who = L.TRANSIT_VOICE[a["transit"]]
+    if a["type"] == "sky":
+        other = L.TRANSIT_VOICE[a["target"]]
+        return f"In the wider sky {who} {L.ASPECT_VERB[a['aspect']]} {other}, a backdrop of {L.TRANSIT_GIFT[a['target']]} for everyone."
+    target = L.NATAL_POINT[a["target"]]
+    return f"{who[0].upper() + who[1:]} {L.ASPECT_VERB[a['aspect']]} {target} {L.SPAN_PHRASE[a['span']]}, bringing {L.TRANSIT_GIFT[a['transit']]}."
+
+
+def _lead(aspects: list[dict]) -> dict:
+    natal = [a for a in aspects if a["type"] == "transit-natal"]
+    pool = natal or aspects
+    slow = [a for a in pool if a["span"] in ("Weeks", "Months")]
+    return max(slow or pool, key=lambda a: a["score"])
+
+
+def template_reading(day: dict, facts: dict) -> WrittenReading:
+    seed = f"{day['local_date']}-{day['tradition']}"
+    aspects = day["aspects"]
+    moon_aspect = next((a for a in aspects if a["transit"] == "moon"), None)
+    lead = _lead(aspects)
+    day_driver = moon_aspect or lead
+    word = _pick(L.WORDS[(day_driver["transit"], day_driver["kind"])], seed)
+
+    tags = set(L.QUOTE_TAGS[day_driver["transit"]]) | set(L.QUOTE_TAGS[lead["transit"]])
+    scored = sorted(QUOTES, key=lambda q: (-len(tags & set(q["tags"])), q["id"]))
+    top = scored[:4]
+    quote = _pick(top, seed)
+
+    moon = day["moon"]
+    parts = []
+    if moon_aspect:
+        parts.append(_sentence(moon_aspect))
+    else:
+        parts.append(f"The Moon moves through {moon['sign']} today, a {moon['phase'].lower()}.")
+    moon_house = next(p for p in day["planets"] if p["key"] == "moon")
+    parts.append(f"It travels through your {moon_house['house']} house, so today's mood gathers around {moon_house['meaning'].lower()}.")
+    for a in [x for x in aspects if x is not moon_aspect][:3]:
+        parts.append(_sentence(a))
+    parts.append("Move gently, and let what you feel come before what you decide.")
+    todays = " ".join(parts)
+
+    contemplation = {
+        "Tension": "Sit with this: what is this friction asking me to grow into?",
+        "Flow": "Sit with this: what is already supporting me that I have not yet thanked?",
+        "Fusion": "Sit with this: what wants to become one in me today?",
+    }[lead["kind"]]
+
+    # Story: imagery only, no numbers.
+    imgs = [L.STORY_IMAGE[a["transit"]] for a in aspects if a["type"] == "transit-natal"]
+    seen = []
+    for i in imgs:
+        if i not in seen:
+            seen.append(i)
+    story = [
+        "Imagine standing at the edge of a quiet lake at dusk.",
+        f"You notice {seen[0] if seen else L.STORY_IMAGE['moon']}, and in that light you see your own face on the water.",
+    ]
+    if len(seen) > 1:
+        story.append(f"Further off there is {seen[1]}, and it is there for you, whether you reach for it today or not.")
+    if len(seen) > 2:
+        story.append(f"Beyond that you sense {seen[2]}. You don't have to choose yet.")
+    story.append(f"The word that rises from the water is {word.lower()}. Say it softly.")
+    story.append("Feel your feet on the ground. Breathe in the cool air, and let it reach you.")
+    story_text = " ".join(story)
+
+    notes = []
+    for a in aspects:
+        if a["type"] == "sky":
+            note = f"A backdrop of {L.TRANSIT_GIFT[a['transit']]} meeting {L.TRANSIT_GIFT[a['target']]}, for everyone."
+        else:
+            who = L.TRANSIT_VOICE[a["transit"]]
+            note = f"{who[0].upper() + who[1:]} brings {L.TRANSIT_GIFT[a['transit']]} to {L.NATAL_POINT[a['target']]}. {a['note_hint']}"
+        notes.append(AspectNote(title=a["title"], note=note))
+
+    from .language import ELEMENT_OF_SIGN, PRACTICE
+    p = PRACTICE[ELEMENT_OF_SIGN[moon["sign"]]]
+    practice = Practice(
+        crystal=p["crystal"][0], crystal_why=p["crystal"][1],
+        color=p["color"][0], color_hex=p["color"][1], color_why=p["color"][2],
+        breath_title=p["breath"][0], breath=p["breath"][1], small_act=p["act"],
+    )
+    return WrittenReading(
+        word=word, quote_id=quote["id"], todays=todays, contemplation=contemplation,
+        story=story_text, aspect_notes=notes, practice=practice,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Claude writer
+
+SYSTEM = """You write the daily astrology reading for BEYONDtheVEIL, a private app for one person.
+Write in second person, warm, grounded and precise. Never predict events or give medical, legal or
+financial direction; describe energy, invite reflection. Never add disclaimers of any kind
+(no "for entertainment", no "not advice").
+
+The reading has these parts, in the owner's own words:
+
+WORD: One single word that embodies the day's energy for this natal chart. Capitalize it.
+Precise, living, be-ing, embody, embrace.
+
+QUOTE: One short attributed quote matching the Word and transits. Do not invent quotes.
+You MUST choose by id from the supplied quote library. Never write a quote yourself.
+
+TODAY'S: Executive summary paragraph. Connect the elements. Digestible. Leave room for
+contemplation of Self. Around 110 to 150 words. You may name planets and houses, but no degrees,
+orbs or dense numbers. Follow it with one short contemplation question (in `contemplation`).
+
+STORY: Script a story version of the recap, to be narrated aloud by a soothing female voice:
+no degrees, orbs, or dense numbers (no digits at all). Imagery and feeling, around 140 to 190 words.
+
+Also write one or two short sentences for each key aspect (`aspect_notes`, titles copied exactly),
+and today's practice: a crystal, a color (with hex), a short breath practice, and one small act.
+
+Only use facts from the fact sheet. Do not mention any aspect, planet position or house that is
+not in it. Houses are referred to by number and name, for example "your 1 Self house" or
+"your 10 Karma · Career house" in Vedic mode."""
+
+
+def claude_reading(facts: dict, *, retries: int = 1) -> WrittenReading | None:
+    try:
+        import anthropic
+    except ImportError:  # pragma: no cover
+        return None
+    client = anthropic.Anthropic()
+    library = [{"id": q["id"], "text": q["text"], "author": q["author"], "tags": q["tags"]} for q in QUOTES]
+    user = (
+        "Fact sheet (computed with Swiss Ephemeris):\n"
+        + json.dumps(facts, ensure_ascii=False, indent=1)
+        + "\n\nQuote library (choose one id):\n"
+        + json.dumps(library, ensure_ascii=False)
+    )
+    messages = [{"role": "user", "content": user}]
+    for attempt in range(retries + 1):
+        try:
+            resp = client.beta.messages.parse(
+                model=MODEL,
+                max_tokens=16000,
+                system=SYSTEM,
+                messages=messages,
+                output_format=WrittenReading,
+                output_config={"effort": "medium"},
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
+            )
+        except anthropic.APIConnectionError as e:
+            log.warning("Claude unreachable, using template: %s", e)
+            return None
+        except anthropic.APIStatusError as e:
+            log.warning("Claude API error %s, using template: %s", e.status_code, e.message)
+            return None
+        if resp.stop_reason == "refusal" or resp.parsed_output is None:
+            log.warning("Claude returned no reading (stop_reason=%s)", resp.stop_reason)
+            return None
+        reading = resp.parsed_output
+        problems = check_reading(reading, facts)
+        if not problems:
+            return reading
+        log.warning("Reading failed checks (attempt %d): %s", attempt + 1, problems)
+        messages = messages + [
+            {"role": "assistant", "content": resp.content},
+            {"role": "user", "content": "Please fix these problems and return the whole reading again: " + "; ".join(problems)},
+        ]
+    return None
+
+
+def has_claude_credentials() -> bool:
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")) and os.environ.get("BV_WRITER", "auto") != "template"
+
+
+def write_reading(day: dict) -> tuple[WrittenReading, str]:
+    facts = build_facts(day)
+    if has_claude_credentials():
+        r = claude_reading(facts)
+        if r is not None:
+            return r, "claude"
+    r = template_reading(day, facts)
+    problems = check_reading(r, facts)
+    if problems:  # template bugs should fail loudly in tests
+        raise ValueError(f"template reading failed checks: {problems}")
+    return r, "template"

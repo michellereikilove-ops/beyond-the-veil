@@ -1,1 +1,85 @@
-# beyond-the-veil
+# BEYONDtheVEIL
+
+A private astrology companion: your natal chart, today's sky over it, and a daily
+reading of the day's energy. Western (tropical, Placidus) by default, with a Vedic
+toggle (sidereal Lahiri, whole-sign houses, nakshatras, Vimshottari dasha).
+
+**Milestone 1** (this code): the chart engine and the **Today** screen.
+
+```
+engine/   Python chart engine (Swiss Ephemeris via pyswisseph) + FastAPI + daily reading writer
+web/      Next.js app (Today screen; other tabs come in later milestones)
+```
+
+## Run it
+
+You need Python 3.11+ and Node 20+.
+
+```bash
+# 1. Engine
+python3 -m venv .venv && . .venv/bin/activate
+pip install "setuptools<70" wheel
+pip install --no-build-isolation pyswisseph==2.10.3.2
+pip install -r engine/requirements.txt
+engine/scripts/fetch_ephe.sh          # Swiss Ephemeris data files (1800-2400 AD)
+cd engine && uvicorn bv_engine.api:app --port 8000
+
+# 2. Web app (second terminal)
+cd web && npm install && npm run dev  # http://localhost:3000
+```
+
+Add `?date=2026-12-17` to the address to read any day.
+
+### Claude-written readings
+
+Without credentials the engine writes the reading from a built-in template, so
+everything works offline. To have Claude (`claude-opus-5-5`) write the Word,
+Today's summary, Story, aspect notes and practice, sign in once with
+`ant auth login` (or set `ANTHROPIC_API_KEY` in the engine's environment) and
+restart the engine. Each day's reading is cached in `engine/cache/`, so Claude
+is called once per day and tradition.
+
+Rules the code enforces on every reading (Claude or template):
+- the **Word** is one capitalized word;
+- the **Quote** is picked by id from the verified library in
+  `engine/bv_engine/reading/quotes.json` and is never written by the model;
+- the **Story** has no digits, degrees or orbs;
+- no "for entertainment" or "not advice" disclaimers;
+- aspect notes only for aspects the engine actually computed.
+
+## Birth data
+
+`engine/profiles/kat.json`. The birth time is local clock time and converted to
+UTC with the IANA time zone database. On 25 Sept 1990 Missouri was on Central
+Daylight Time, so 5:20 PM = 22:20 UTC (Aquarius rising). If the time was really
+Central Standard Time, set `"utc_offset": "-06:00"` (Pisces rising) and delete
+`engine/cache/`.
+
+Times on the Today screen are shown in the profile's time zone; set
+`BV_DISPLAY_TZ` (for example `America/New_York`) to change it.
+
+## How a day is computed
+
+1. Natal chart: planets, Ascendant, MC, house cusps (Placidus or whole sign).
+2. Today's planets (at local noon) placed in your natal houses.
+3. Aspects (conjunction, sextile, square, trine, opposition) from today's planets
+   to natal planets and angles, plus sky-to-sky aspects. For each, the engine
+   finds when it comes into orb, when it is exact (every pass, retrogrades
+   included) and when it ends, and labels the span Hours / Days / Weeks / Months.
+4. Scoring picks the key aspects (always including the Moon's strongest contact).
+5. The Moon: phase, sign, ingress, void of course; nakshatra in Vedic mode.
+6. The writer turns the facts into the reading, and code checks it.
+
+Vedic mode uses the seven classical grahas plus Rahu and Ketu (true node).
+
+## Tests
+
+```bash
+cd engine && python -m pytest -q
+```
+
+## License
+
+AGPL-3.0-or-later, because Swiss Ephemeris is used under its AGPL option.
+A Swiss Ephemeris professional license can replace this before any public,
+closed-source release.

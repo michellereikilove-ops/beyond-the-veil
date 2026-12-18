@@ -1,0 +1,12 @@
+{
+  "$comment": "Kat's birth data. 5:20 PM on the clock in Washington, Missouri on 25 Sept 1990 was Central Daylight Time (UTC-5), which gives Aquarius rising. If the birth certificate says Central STANDARD time, set utc_offset to \"-06:00\" (Pisces rising).",
+  "name": "Kat",
+  "date": "1990-09-25",
+  "time": "17:20",
+  "place": "Washington, Missouri, USA",
+  "lat": 38.5581,
+  "lon": -91.0121,
+  "tz": "America/Chicago",
+  "utc_offset": null,
+  "note": "Birth time given as 5:20 PM; clock time that day was CDT."
+}

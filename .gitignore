@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+engine/cache/
+engine/ephe/*.se1
+node_modules/
+web/.next/
+web/out/
+.env
+.env.local
+web/.env.local
+*.log
+*.tsbuildinfo
