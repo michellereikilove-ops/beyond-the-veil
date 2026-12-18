@@ -11,3 +11,4 @@ web/out/
 .env.local
 web/.env.local
 *.log
+*.tsbuildinfo
