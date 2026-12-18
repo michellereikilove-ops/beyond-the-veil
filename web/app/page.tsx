@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EngineError, Loading, Shell } from "@/components/Shell";
-import { Reflection } from "@/components/Reflection";
+import { WordHero } from "@/components/WordHero";
+import { TodayActions } from "@/components/TodayActions";
 import { NorthIndianChart, WesternWheel, type WheelLine } from "@/components/SkyWheel";
 import { MoonIcon } from "@/components/MoonIcon";
 import { Story } from "@/components/Story";
@@ -24,6 +24,7 @@ export default function TodayPage() {
   const [reading, setReading] = useState<TodayReading | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(true);
+  const [openAspects, setOpenAspects] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,37 +48,19 @@ export default function TodayPage() {
   return (
     <Shell kicker={r?.weekday ?? "\u00a0"} title={r?.date_label ?? "Today"} tradition={tradition} onTradition={setTradition}
       shoot={r ? `${r.date}-${r.tradition}` : undefined} actions={<TodayActions />}>
-      {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} />}
+      {error ? <EngineError error={error} /> : !r ? <Loading /> : <Reading r={r} open={open} setOpen={setOpen} openAspects={openAspects} setOpenAspects={setOpenAspects} />}
     </Shell>
   );
 }
 
-function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen: (v: boolean) => void }) {
+function Reading({ r, open, setOpen, openAspects, setOpenAspects }: {
+  r: TodayReading; open: boolean; setOpen: (v: boolean) => void; openAspects: boolean; setOpenAspects: (v: boolean) => void;
+}) {
   const vedic = r.tradition === "vedic";
-  const { tags, keys } = journalTags(r);
   return (
     <main className="main">
-      {/* Word */}
-      <section aria-labelledby="w-h" style={{ position: "relative", isolation: "isolate", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 10, padding: "70px 0 64px" }}>
-        <svg aria-hidden="true" viewBox="0 0 300 300" style={{ position: "absolute", left: "50%", top: "50%", width: 280, height: 280, transform: "translate(-50%, -50%)", zIndex: -1, opacity: 0.5 }}>
-          <g fill="none" stroke="#e2b65c">
-            <circle cx="150" cy="150" r="140" strokeWidth=".6" /><circle cx="150" cy="150" r="118" strokeWidth=".5" strokeDasharray="1,4" />
-            <circle cx="150" cy="150" r="92" strokeWidth=".6" /><polygon points="150,10 271,220 29,220" strokeWidth=".5" />
-            <polygon points="150,290 29,80 271,80" strokeWidth=".5" /><circle cx="150" cy="150" r="46" strokeWidth=".5" />
-          </g>
-        </svg>
-        <p id="w-h" className="label">Your word</p>
-        <p className="reveal" key={r.word} style={{ margin: 0, font: "600 64px/1 var(--display)", letterSpacing: ".06em", color: "var(--gold-light)", textShadow: "0 0 24px rgba(226,182,92,.45)", overflowWrap: "anywhere" }}>{r.word}</p>
-        <svg width="140" height="12" viewBox="0 0 140 12" aria-hidden="true"><path d="M0 6h60M80 6h60" stroke="#e2b65c" strokeWidth="1" /><path d="M70 1l5 5-5 5-5-5z" fill="none" stroke="#e2b65c" /></svg>
-      </section>
+      <WordHero word={r.word} />
 
-      {/* Quote */}
-      <figure className="card" style={{ margin: 0, textAlign: "center", gap: 10 }}>
-        <blockquote style={{ margin: 0, font: "italic 500 24px/1.3 var(--display)", color: "var(--cream)" }}>“{r.quote.text}”</blockquote>
-        <figcaption style={{ font: "500 12px var(--body)", letterSpacing: ".06em", color: "#c9b58a" }}>
-          {r.quote.author.toUpperCase()} · <cite style={{ fontStyle: "italic" }}>{r.quote.source}</cite>
-        </figcaption>
-      </figure>
 
       {/* Moon */}
       <section className="card" aria-labelledby="mo-h" style={{ flexDirection: "row", alignItems: "center", gap: 16, padding: "16px 18px" }}>
@@ -90,15 +73,6 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
           </p>
         </div>
       </section>
-
-      {/* Today's energy */}
-      <section aria-labelledby="t-h" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <p id="t-h" className="label">Today’s energy</p>
-        <p style={{ margin: 0, font: "400 15px/1.65 var(--body)" }}>{r.todays}</p>
-        <p style={{ margin: 0, font: "italic 500 18px/1.4 var(--display)", color: "#c9b58a" }}>{r.contemplation}</p>
-      </section>
-
-      <Reflection date={`${r.date}`} word={r.word} tags={tags} keys={keys} prompt={r.contemplation} tradition={r.tradition} />
 
       {/* Sky over your chart */}
       <section className="card" aria-labelledby="sky-h">
@@ -135,43 +109,18 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
         )}
       </section>
 
-      <Story text={r.story} />
-
-      {/* Practice */}
-      <section className="card" aria-labelledby="ri-h">
-        <p id="ri-h" className="label">Today’s practice</p>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
-          <Tile label="Crystal" title={r.practice.crystal} why={r.practice.crystal_why} />
-          <Tile label="Color" title={r.practice.color} why={r.practice.color_why} swatch={r.practice.color_hex} />
-        </div>
-        <Small label={r.practice.breath_title} text={r.practice.breath} />
-        <Small label="Small act" text={r.practice.small_act} />
-      </section>
-
       {/* Transits in detail */}
-      <section aria-labelledby="tr-h" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="card"
-          style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, padding: "0 18px", color: "var(--cream)", cursor: "pointer", textAlign: "left" }}>
-          <span id="tr-h" style={{ font: "600 15px var(--body)" }}>Transits in detail</span>
-          <span style={{ font: "500 13px var(--body)", color: "var(--gold)" }}>{open ? "Hide" : "Show"}</span>
-        </button>
-        {open && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <p className="label" style={{ marginBottom: 8 }}>Planets through your houses · {vedic ? "Vedic, whole sign" : "Western, Placidus"}</p>
-              {r.transits.map((t) => (
-                <div key={t.key} style={{ display: "grid", gridTemplateColumns: "34px minmax(0, 1fr) auto", alignItems: "center", gap: 10, padding: "10px 0", borderBottom: "1px solid rgba(226,182,92,.14)" }}>
-                  <span aria-hidden="true" style={{ font: "20px/1 serif", color: "var(--gold-light)", textAlign: "center" }}>{glyph(t.g)}</span>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ font: "600 14px var(--body)", color: "var(--cream)" }}>{t.name} <span style={{ fontWeight: 400, color: "var(--muted)" }}>in {t.pos}</span></div>
-                    <div style={{ font: "400 12px/1.4 var(--body)", color: "var(--muted)" }}>{t.meaning}</div>
-                  </div>
-                  <span style={{ font: "600 12px var(--body)", color: "#0a1424", background: "#c9b58a", borderRadius: 999, padding: "4px 9px", whiteSpace: "nowrap" }}>{t.house}</span>
-                </div>
-              ))}
-            </div>
+      <Fold id="tr-h" title="Transits in detail" open={open} setOpen={setOpen}>
+            <HouseGrid transits={r.transits} />
+      </Fold>
+
+      {/* The story of today: energy summary + weather report, one play button */}
+      <Story text={r.story} title="The story of today" listenText="Listen to today’s story" intro={r.todays} />
+
+      {/* Key aspects */}
+      <Fold id="ka-h" title="Key aspects" open={openAspects} setOpen={setOpenAspects}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <p className="label">Key aspects and how long they last</p>
+              <p className="label">How long each one lasts</p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14, font: "400 12px var(--body)", color: "var(--muted)" }}>
                 <span><span style={{ color: "#6cc4c0" }}>●</span> Flow</span><span><span style={{ color: "#e2b65c" }}>●</span> Fusion</span><span><span style={{ color: "#e08a5c" }}>●</span> Tension</span>
               </div>
@@ -194,9 +143,7 @@ function Reading({ r, open, setOpen }: { r: TodayReading; open: boolean; setOpen
                 </article>
               ))}
             </div>
-          </div>
-        )}
-      </section>
+      </Fold>
 
       <p className="muted" style={{ margin: 0, font: "400 11px/1.5 var(--body)", textAlign: "center" }}>
         Calculated with Swiss Ephemeris · {r.natal.zodiac}, {r.natal.house_system} houses · times in {r.display_tz.replace("_", " ")}
@@ -223,56 +170,77 @@ function aspectLines(r: TodayReading): WheelLine[] {
 }
 
 
-function Tile({ label, title, why, swatch }: { label: string; title: string; why: string; swatch?: string }) {
+
+
+const SIGN_GLYPH: Record<string, string> = {
+  Aries: "♈", Taurus: "♉", Gemini: "♊", Cancer: "♋", Leo: "♌", Virgo: "♍",
+  Libra: "♎", Scorpio: "♏", Sagittarius: "♐", Capricorn: "♑", Aquarius: "♒", Pisces: "♓",
+};
+
+/** Planets grouped by the house they stand in, houses in order: easy to skim. */
+function HouseGrid({ transits }: { transits: TodayReading["transits"] }) {
+  const houses = new Map<number, TodayReading["transits"]>();
+  for (const t of transits) houses.set(t.house_number, [...(houses.get(t.house_number) ?? []), t]);
+  const rows = [...houses.entries()].sort((a, b) => a[0] - b[0]);
   return (
-    <div style={{ padding: 12, borderRadius: 14, background: "rgba(6,11,22,.55)", border: "1px solid rgba(226,182,92,.2)" }}>
-      <div style={{ font: "600 10px var(--body)", letterSpacing: ".12em", textTransform: "uppercase", color: "var(--muted)" }}>{label}</div>
-      <div style={{ marginTop: 4, display: "flex", alignItems: "center", gap: 8, font: "600 15px var(--body)", color: "var(--cream)" }}>
-        {swatch && <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: "50%", background: swatch, boxShadow: `0 0 8px ${swatch}` }} />}
-        {title}
-      </div>
-      <div style={{ font: "400 12px/1.4 var(--body)", color: "var(--soft)" }}>{why}</div>
+    <div role="table" aria-label="Today's planets by house" style={{ display: "flex", flexDirection: "column" }}>
+      {rows.map(([n, ps]) => (
+        <div role="row" key={n} style={{ display: "grid", gridTemplateColumns: "84px minmax(0, 1fr)", alignItems: "center", gap: 12,
+          padding: "12px 0", borderBottom: "1px solid rgba(226,182,92,.14)" }}>
+          <span role="rowheader"><HouseBadge label={ps[0].house} /></span>
+          <div role="cell" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {ps.map((t) => {
+              const sign = t.pos.replace("℞", "").trim().split(" ").pop() ?? "";
+              const deg = t.pos.split(" ")[0];
+              return (
+                <div key={t.key} style={{ display: "grid", gridTemplateColumns: "24px minmax(0, 1fr) auto", alignItems: "center", gap: 8 }}>
+                  <span aria-hidden="true" style={{ font: "19px/1 serif", color: "var(--gold-light)", textAlign: "center" }}>{glyph(t.g)}</span>
+                  <span style={{ font: "600 15px var(--body)", color: "var(--cream)", display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    {t.name}
+                    {t.retrograde && <span title="Retrograde" style={{ font: "600 10px var(--body)", letterSpacing: ".08em", color: "#e08a5c",
+                      border: "1px solid rgba(224,138,92,.6)", borderRadius: 999, padding: "1px 7px" }}>℞ RETRO</span>}
+                  </span>
+                  <span style={{ font: "400 13px var(--body)", color: "var(--soft)", whiteSpace: "nowrap" }}>
+                    <span aria-hidden="true" style={{ color: "#8fd6d2", marginRight: 5 }}>{glyph(SIGN_GLYPH[sign] ?? "")}</span>
+                    {sign} <span style={{ color: "var(--muted)" }}>{deg}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
-function Small({ label, text }: { label: string; text: string }) {
+/** House as a small gold ring with the number (like the chart wheel), name beneath. */
+function HouseBadge({ label }: { label: string }) {
+  const [num, ...rest] = label.split(" ");
+  const name = rest.join(" ").split(" · ");
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <div style={{ font: "600 10px var(--body)", letterSpacing: ".12em", textTransform: "uppercase", color: "var(--muted)" }}>{label}</div>
-      <p style={{ margin: 0, font: "400 14px/1.6 var(--body)" }}>{text}</p>
-    </div>
+    <span aria-label={`House ${label}`} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, width: 84 }}>
+      <span aria-hidden="true" style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid #e2b65c", display: "flex", alignItems: "center", justifyContent: "center",
+        font: "600 18px/1 var(--display)", color: "var(--gold-light)", background: "radial-gradient(circle, rgba(226,182,92,.18), rgba(6,11,22,.6) 70%)",
+        boxShadow: "0 0 10px rgba(226,182,92,.3)", fontVariantNumeric: "lining-nums" }}>{num}</span>
+      <span aria-hidden="true" style={{ font: "600 9px/1.25 var(--body)", letterSpacing: ".14em", textTransform: "uppercase", color: "#c9b58a", textAlign: "center" }}>
+        {name.map((n, i) => <span key={i} style={{ display: "block", opacity: i === 0 && name.length > 1 ? 0.75 : 1 }}>{n}</span>)}
+      </span>
+    </span>
   );
 }
 
-/** Moon disc lit by phase: fraction lit, right side when waxing. */
-const PLANET_KEYS = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "uranus", "neptune", "pluto"];
-
-/** Short sky tags and filter keys saved with a journal entry. */
-function journalTags(r: TodayReading): { tags: string[]; keys: string[] } {
-  const top = r.aspects.filter((a) => a.type !== "sky").slice(0, 2);
-  const tags = top.map((a) => a.title.replace("your natal ", "").replace("your ", ""));
-  const keys = new Set<string>();
-  for (const a of top) for (const p of PLANET_KEYS) if (a.title.toLowerCase().includes(p)) keys.add(p);
-  if (/new moon/i.test(r.moon.phase)) { tags.push("New Moon"); keys.add("newmoon"); }
-  if (/full moon/i.test(r.moon.phase)) { tags.push("Full Moon"); keys.add("fullmoon"); }
-  const retro = r.transits.filter((t) => t.retrograde && ["mercury", "venus", "mars"].includes(t.key));
-  if (retro.length) { tags.push(`${retro[0].name} ℞`); keys.add("retro"); }
-  return { tags, keys: [...keys] };
-}
-
-function TodayActions() {
+function Fold({ id, title, open, setOpen, children }: {
+  id: string; title: string; open: boolean; setOpen: (v: boolean) => void; children: React.ReactNode;
+}) {
   return (
-    <>
-      <Link href="/journal" className="icon-btn" aria-label="Journal">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M9 8h6M9 12h6" /></svg>
-      </Link>
-      <Link href="/settings" className="icon-btn" aria-label="Settings" title="Settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-        </svg>
-      </Link>
-    </>
+    <section aria-labelledby={id} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="card"
+        style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, padding: "0 18px", color: "var(--cream)", cursor: "pointer", textAlign: "left" }}>
+        <span id={id} style={{ font: "600 15px var(--body)" }}>{title}</span>
+        <span style={{ font: "500 13px var(--body)", color: "var(--gold)" }}>{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && children}
+    </section>
   );
 }

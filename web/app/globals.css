@@ -138,12 +138,12 @@ textarea.journal {
 
 /* Navigation: bottom bar on phones, side rail on wide screens */
 .nav {
-  position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-around;
-  padding: 10px 6px 22px; background: rgba(6,11,22,.94); border-top: 1px solid rgba(226,182,92,.25);
+  position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-around;
+  padding: calc(8px + env(safe-area-inset-top)) 6px 8px; background: rgba(6,11,22,.94); border-bottom: 1px solid rgba(226,182,92,.25);
 }
 .nav a, .nav span.navitem {
-  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 52px; min-height: 44px;
-  text-decoration: none; color: var(--muted); font: 500 11px var(--body);
+  display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1 1 0; min-width: 0; min-height: 44px;
+  text-decoration: none; color: var(--muted); font: 500 10px var(--body);
 }
 .nav a[aria-current="page"] { color: var(--gold); text-shadow: 0 0 10px rgba(226,182,92,.7); }
 .nav span.navitem { opacity: .55; cursor: default; }

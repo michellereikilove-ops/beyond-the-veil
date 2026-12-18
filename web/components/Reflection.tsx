@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadJournal, saveEntry } from "@/lib/journal";
 
-/** Journal box on Today. One entry per day, saved to your login so it shows on every device. */
+/** Journal box on Reflect. One entry per day, saved to your login so it shows on every device. */
 export function Reflection({ date, word, tags, keys, prompt, tradition }: {
   date: string; word: string; tags: string[]; keys: string[]; prompt: string; tradition: string;
 }) {
