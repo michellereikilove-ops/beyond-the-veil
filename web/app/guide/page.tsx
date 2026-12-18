@@ -58,7 +58,7 @@ function Entry({ e, vedic, open, toggle }: { e: GuideEntry; vedic: boolean; open
   const panel = `guide-${e.id}`;
   const isHouse = e.id.startsWith("h");
   return (
-    <article className="card" style={{ padding: 0, gap: 0, overflow: "hidden", opacity: e.in_chart === false ? 0.75 : 1 }}>
+    <article className="card" style={{ padding: 0, gap: 0, overflow: "hidden" }}>
       <h2 style={{ margin: 0 }}>
         <button type="button" onClick={toggle} aria-expanded={open} aria-controls={panel}
           style={{ width: "100%", display: "grid", gridTemplateColumns: "44px minmax(0, 1fr) 20px", alignItems: "center", gap: 12, minHeight: 64,
@@ -79,10 +79,6 @@ function Entry({ e, vedic, open, toggle }: { e: GuideEntry; vedic: boolean; open
           <p style={{ margin: 0, paddingTop: 14, font: "500 12px var(--body)", color: "#c9b58a" }}>{vedic ? e.keys : e.vedic}</p>
           <p style={{ margin: 0, font: "500 12px var(--body)", color: "var(--muted)" }}>{e.rules}</p>
           <p style={{ margin: 0, font: "400 14px/1.65 var(--body)", color: "var(--text)" }}>{e.body}</p>
-          <div style={{ padding: "12px 14px", borderRadius: 12, background: "rgba(226,182,92,.1)", border: "1px solid rgba(226,182,92,.3)" }}>
-            <p className="label" style={{ marginBottom: 4 }}>In your chart</p>
-            <p style={{ margin: 0, font: "400 13px/1.5 var(--body)", color: "var(--cream)" }}>{e.yours}</p>
-          </div>
         </div>
       )}
     </article>
