@@ -73,13 +73,13 @@ PLANETS = [
     {"id": "pluto", "g": "♇", "name": "Pluto", "vedic": "Outer planet · not used traditionally",
      "keys": "Power, transformation, depth, rebirth",
      "rules": "Modern ruler of Scorpio",
-     "body": "Pluto is the force of death and rebirth: what must end so something truer can begin. "
+     "body": "Pluto is the force of endings and rebirth: what you are ready to release so something truer can begin. "
              "Its house shows where you meet your deepest power and your shadow. "
              "Pluto transits are slow and profound, stripping away what is false."},
     {"id": "rahu", "g": "☊", "name": "North Node · Rahu", "vedic": "Rahu · desire and destiny",
      "keys": "Hunger, ambition, the unfamiliar path",
      "rules": "Shadow point · the Moon's north node",
-     "body": "The North Node points toward growth that feels unfamiliar but fated. "
+     "body": "The North Node points toward growth that feels unfamiliar, a direction your soul is invited to grow into. "
              "In Vedic astrology Rahu is a powerful shadow graha that magnifies desire, ambition and obsession, and its dasha periods can bring sudden rises and restlessness. "
              "Its house shows where you hunger for more."},
     {"id": "ketu", "g": "☋", "name": "South Node · Ketu", "vedic": "Ketu · release and liberation",
@@ -108,7 +108,7 @@ HOUSES = [
              "In Vedic astrology it is also the house of intelligence, past-life merit (purva punya) and mantra."},
     {"n": 6, "vedic": "Ari bhava", "keys": "Work, routines, health, service, pets", "natural": ("Virgo", "Mercury"),
      "body": "The 6th house governs daily work, habits and the body's maintenance. It is where you serve and improve. "
-             "In Vedic astrology it is a house of struggle that shows enemies, debts and disease, and strong planets here help overcome them."},
+             "In Vedic astrology it is the house of effort against obstacles (rivals, debts and health), and strong planets here give you the strength to meet them."},
     {"n": 7, "vedic": "Kalatra bhava", "keys": "Partners, marriage, contracts, open rivals", "natural": ("Libra", "Venus"),
      "body": "The 7th house begins at your Descendant, opposite the Ascendant. It shows what you seek in others and how you relate one to one, in love and business. "
              "In Vedic astrology it describes the spouse."},
