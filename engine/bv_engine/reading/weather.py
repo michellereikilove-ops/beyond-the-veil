@@ -26,8 +26,10 @@ skeleton, the feeling is the breath. Each part has a job for the listener's body
 sensory, present tense. One image of the day's light or weather, then the Sun's house and the
 Moon's mood, ending on one gentle thing to notice.
 (2) WANDER, the planets through the houses. Curiosity, like walking slowly through the rooms of
-her own life and finding who is visiting each one. Each planet is a character with its own way of
-moving (Mercury walks, Venus lingers, Neptune drifts). One sentence for where it is and what it
+her own life and finding who is visiting each one. Each planet is a character with a want and its
+own way of moving (Mercury walks and wants to be heard, Venus lingers and wants closeness, Neptune
+drifts and wants to dissolve edges). Every planet and every aspect that matters today is covered;
+minor aspects only when they are present. One sentence for where it is and what it
 touches, then, only when it adds something, a short line on how that energy feels. When two
 planets share a house, the second one joins the first rather than repeating the house's meaning.
 (3) RECOGNIZE, the five key aspects. The "oh, that's me" moment. These are threads that tie the
@@ -43,7 +45,8 @@ one explicit invitation ("you can", "if you choose") per paragraph instead of af
 Vary rhythm: mostly medium sentences, the odd short one to let a line land, no two sentences in a
 row opening the same way. Write for the ear: avoid chains of commas and stacked labels like
 "Mercury, the messenger, is in Sagittarius, moving through your tenth house, Career, the house
-of...". Bridge each paragraph into the next so it reads as one journey. Concrete, sensory images
+of...". Bridge each paragraph into the next with a feeling rather than a fresh fact, so it reads as one
+journey. Concrete, sensory images
 over abstractions, at most one image per planet. Warm, unhurried, never preachy."""
 
 ORDINAL = {
