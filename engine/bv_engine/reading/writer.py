@@ -16,7 +16,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from . import language as L
-from .weather import weather_story, weather_summary
+from .weather import STORY_CRAFT, weather_story, weather_summary
 
 log = logging.getLogger(__name__)
 
@@ -197,7 +197,7 @@ def template_reading(day: dict, facts: dict) -> WrittenReading:
 # ---------------------------------------------------------------------------
 # Claude writer
 
-SYSTEM = """You write the daily astrology reading for BEYONDtheVEIL, a private app for one person.
+SYSTEM_BASE = """You write the daily astrology reading for BEYONDtheVEIL, a private app for one person.
 Write in second person, warm, grounded and precise. Never predict events or give medical, legal or
 financial direction; describe energy, invite reflection. Never add disclaimers of any kind
 (no "for entertainment", no "not advice").
@@ -228,15 +228,16 @@ Write it as ONE flowing story line, not a list: give each planet a character (Me
 messenger, Saturn the patient builder), say which house it moves through, what energy it brings to
 that part of life, and how that feels or what it asks of her; let one paragraph lead into the next.
 TODAY'S (the summary) opens the story: a few sentences that set the day's theme, which the narrator
-reads first, so do not repeat it word for word in the Story.
+reads first, so do not repeat it in the Story; a brief callback is fine.
 Voice (Kat): the sky is information, not fate. She is the director of her own story, and the
 reading is her cheat code. Never predict outcomes ("this is how your day will go", "you will feel").
 Describe each energy as a current or resource that is available, and offer choices and invitations
 ("you can", "this is a good moment to", "if you choose"). Tension is energy she can shape, not
 something that happens to her.
-Speak houses as ordinals with their name, for example "your tenth house, Career" (Vedic: "your
+Speak houses as ordinals with their name, for example "your tenth house of career" (Vedic: "your
 tenth house, Karma, the house of Career"). Weather imagery is welcome but the astrology must stay
-clear. No degrees, orbs or dense numbers (no digits at all). Around 350 to 480 words.
+clear. No degrees, orbs or dense numbers (no digits at all). Around 450 to 600 words.
+Follow the feeling arc and craft rules below for both the Story and TODAY'S.
 
 Also write one or two short sentences for each key aspect (`aspect_notes`, titles copied exactly),
 and today's practice: a crystal, a color (with hex), a short breath practice, and one small act.
@@ -244,6 +245,8 @@ and today's practice: a crystal, a color (with hex), a short breath practice, an
 Only use facts from the fact sheet. Do not mention any aspect, planet position or house that is
 not in it. Houses are referred to by number and name, for example "your 1 Self house" or
 "your 10 Karma · Career house" in Vedic mode."""
+
+SYSTEM = SYSTEM_BASE + "\n\n" + STORY_CRAFT
 
 
 def claude_write(system: str, facts: dict, model_cls, check, *, retries: int = 1):
