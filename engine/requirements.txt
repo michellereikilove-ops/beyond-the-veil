@@ -9,3 +9,6 @@ anthropic>=2.22
 geonamescache>=3.0
 pytest>=8
 httpx>=0.27
+# Narrator voice (Kokoro, runs on the CPU inside the app; model from scripts/fetch_voice.sh)
+kokoro-onnx==0.6.1
+soundfile>=0.13

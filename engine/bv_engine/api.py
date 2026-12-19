@@ -7,7 +7,7 @@ import json
 from datetime import date as date_cls, datetime, timezone
 from zoneinfo import available_timezones
 
-from fastapi import Body, FastAPI, HTTPException, Path, Query
+from fastapi import Body, FastAPI, HTTPException, Path, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
@@ -27,7 +27,7 @@ from .skycard import sky_card
 from .synastry import synastry
 from .today import CACHE_DIR, display_zone, reading_moment, today
 from .transits import transits_for
-from . import journal, users
+from . import journal, users, voice
 
 app = FastAPI(title="BEYONDtheVEIL engine", version="0.1.0")
 app.add_middleware(
@@ -147,6 +147,28 @@ def get_today(
     fresh: bool = False,
 ):
     return today(_profile(profile), tradition, date, use_cache=not fresh)
+
+
+class VoiceIn(BaseModel):
+    text: str = Field(min_length=1, max_length=20000)
+
+
+@app.post("/api/voice")
+def voice_plan(body: VoiceIn):
+    """Split a text into passages for the narrator and start speaking them in the background."""
+    if not voice.available():
+        raise HTTPException(503, "The narrator voice isn't installed (engine/scripts/fetch_voice.sh)")
+    items = voice.plan(body.text)
+    voice.warm([i["id"] for i in items])
+    return {"passages": items}
+
+
+@app.get("/api/voice/{pid}.mp3")
+def voice_audio(pid: str = Path(pattern=r"^[0-9a-f]{32}$")):
+    data = voice.audio(pid)
+    if data is None:
+        raise HTTPException(404, "Unknown passage")
+    return Response(data, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=604800"})
 
 
 @app.get("/api/chart")

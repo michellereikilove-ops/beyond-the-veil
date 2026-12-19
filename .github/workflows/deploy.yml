@@ -35,6 +35,7 @@ jobs:
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
           service_account: ${{ env.DEPLOYER }}
       - uses: google-github-actions/setup-gcloud@v3
-      # Settings (secrets, data volume, size) stay as deploy/cloudrun.sh set them.
+      # Settings (secrets, data volume) stay as deploy/cloudrun.sh set them. 2 GiB holds the
+      # narrator voice model; billed only while a request runs, well inside the free allowance.
       - name: Build and deploy
-        run: gcloud run deploy "$SERVICE" --source . --region "$REGION" --project "$PROJECT_ID" --quiet
+        run: gcloud run deploy "$SERVICE" --source . --region "$REGION" --project "$PROJECT_ID" --quiet --memory 2Gi
