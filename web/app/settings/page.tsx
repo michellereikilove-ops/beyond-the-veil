@@ -7,7 +7,6 @@ import { Shell } from "@/components/Shell";
 import { MediumWidget, SmallWidget, type WidgetData } from "@/components/Widgets";
 import { ALERT_ROWS, chooseAlerts, disableAlerts, enableAlerts, loadPrefs, MAX_PER_DAY, savePrefs, type Alert } from "@/lib/alerts";
 import { api } from "@/lib/api";
-import { englishVoices, getNarrator, getVoiceName, NARRATORS, preview, setNarrator, setVoiceName } from "@/lib/narrator";
 import { useTradition } from "@/lib/useTradition";
 
 export default function SettingsPage() {
@@ -18,19 +17,11 @@ export default function SettingsPage() {
   const [alerts, setAlerts] = useState<Alert[] | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [widget, setWidget] = useState<WidgetData | null>(null);
-  const [narrator, setN] = useState("selene");
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [voice, setVoice] = useState<string>("");
 
   useEffect(() => {
     setPrefs(loadPrefs());
     setOn(localStorage.getItem("bv-alerts-on") === "1");
     setPerm(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
-    setN(getNarrator().id);
-    setVoice(getVoiceName() ?? "");
-    const load = () => setVoices(englishVoices());
-    load();
-    if ("speechSynthesis" in window) window.speechSynthesis.onvoiceschanged = load;
   }, []);
 
   useEffect(() => {
@@ -55,7 +46,7 @@ export default function SettingsPage() {
   const today = day ? new Date(day + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "";
 
   return (
-    <Shell kicker="Alerts, voice and account" title="Settings">
+    <Shell kicker="Alerts, widgets and account" title="Settings">
       <main className="main" style={{ gap: 18 }}>
         <section aria-labelledby="pv-h" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <p id="pv-h" className="label">Today’s alerts</p>
@@ -104,35 +95,6 @@ export default function SettingsPage() {
           ))}
           <p className="muted" style={{ margin: 0, font: "400 12px/1.5 var(--body)" }}>
             Quiet hours: 10 PM – 7 AM. Alerts are gentle and never more than {MAX_PER_DAY} a day.
-          </p>
-        </section>
-
-        <section id="narrator" aria-labelledby="na-h" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <p id="na-h" className="label">Narrator</p>
-          {NARRATORS.map((n) => (
-            <button key={n.id} type="button" aria-pressed={narrator === n.id} onClick={() => { setN(n.id); setNarrator(n.id); preview(n); }}
-              style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 56, padding: "0 14px", borderRadius: 14, cursor: "pointer", textAlign: "left", color: "var(--cream)",
-                border: `1px solid ${narrator === n.id ? "var(--gold)" : "rgba(226,182,92,.3)"}`, background: narrator === n.id ? "rgba(226,182,92,.14)" : "rgba(6,11,22,.6)" }}>
-              <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: "50%", flex: "none", border: "1.5px solid #e2b65c", color: "#f3d48f", background: "radial-gradient(circle, rgba(226,182,92,.22) 0%, rgba(226,182,92,.06) 60%, rgba(6,11,22,.4) 100%)", boxShadow: "0 0 10px rgba(226,182,92,.3), inset 0 0 8px rgba(226,182,92,.2)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z" /></svg>
-              </span>
-              <span style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ font: "600 14px var(--body)" }}>{n.name}</span>
-                <span className="muted" style={{ font: "400 12px var(--body)" }}>{n.desc}</span>
-              </span>
-            </button>
-          ))}
-          {voices.length > 0 && (
-            <label style={{ display: "flex", flexDirection: "column", gap: 6, font: "500 13px var(--body)" }}>
-              Device voice
-              <select className="field" value={voice} onChange={(e) => { setVoice(e.target.value); setVoiceName(e.target.value || null); }}>
-                <option value="">Automatic (a soft female voice if your device has one)</option>
-                {voices.map((v) => <option key={v.name} value={v.name}>{v.name}</option>)}
-              </select>
-            </label>
-          )}
-          <p className="muted" style={{ margin: 0, font: "400 12px/1.5 var(--body)" }}>
-            Narrators use your device’s own voices for now, each with its own pace and tone. A studio narrator voice can replace them later.
           </p>
         </section>
 

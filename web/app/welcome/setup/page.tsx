@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { fieldStyle, labelStyle, PlaceField, type Where } from "@/components/PlaceField";
 import { api } from "@/lib/api";
-import { getNarrator, NARRATORS, preview, setNarrator } from "@/lib/narrator";
 import { useTradition } from "@/lib/useTradition";
 
 interface Profile {
@@ -50,12 +49,10 @@ export default function SetupPage() {
   const [where, setWhere] = useState<Where | null>(null);
   const [initialWhere, setInitialWhere] = useState<Where | null | undefined>(undefined);
   const [clock, setClock] = useState<"auto" | "standard">("auto");
-  const [narrator, setN] = useState("selene");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setN(getNarrator().id);
     api<Profile>("/profile").then((p) => {
       setName(p.name); setDate(p.date); setTime(p.time_unknown ? "" : p.time); setUnknown(!!p.time_unknown);
       setInitialWhere({ place: p.place, lat: p.lat, lon: p.lon, tz: p.tz });
@@ -80,7 +77,6 @@ export default function SetupPage() {
           utc_offset: clock === "standard" && opts?.differs ? opts.standard : null,
         }),
       });
-      setNarrator(narrator);
       localStorage.setItem("bv-welcomed", "1");
       router.push("/chart");
     } catch (err) {
@@ -140,23 +136,6 @@ export default function SetupPage() {
             <button type="button" aria-pressed={tradition === "vedic"} onClick={() => setTradition("vedic")} style={{ flex: 1 }}>Vedic (sidereal)</button>
           </div>
           <p style={{ margin: 0, font: "400 12px var(--body)", color: "var(--muted)" }}>You can switch on any screen.</p>
-        </section>
-
-        <section className="card" aria-labelledby="nar-h">
-          <p id="nar-h" className="label">Your narrator</p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {NARRATORS.map((n) => (
-              <div key={n.id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <button type="button" className="chip" aria-pressed={narrator === n.id} onClick={() => setN(n.id)}
-                  style={{ flex: 1, borderRadius: 14, textAlign: "left", minHeight: 52, padding: "8px 14px", flexDirection: "column", alignItems: "flex-start", display: "flex" }}>
-                  <span style={{ font: "600 15px var(--display)" }}>{n.name}</span>
-                  <span style={{ font: "400 12px var(--body)", opacity: 0.85 }}>{n.desc}</span>
-                </button>
-                <button type="button" className="icon-btn" aria-label={`Hear ${n.name}`} onClick={() => preview(n)}>▶</button>
-              </div>
-            ))}
-          </div>
-          <p style={{ margin: 0, font: "400 12px var(--body)", color: "var(--muted)" }}>Uses your device’s voices for now.</p>
         </section>
 
         {error && <p role="alert" style={{ margin: 0, color: "#f0a0a0", font: "500 13px var(--body)" }}>{error}</p>}
