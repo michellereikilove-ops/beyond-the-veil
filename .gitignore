@@ -16,3 +16,5 @@ engine/people/
 engine/profiles/*.local.json
 engine/users.json
 engine/journal/
+engine/voice/*.onnx
+engine/voice/*.bin

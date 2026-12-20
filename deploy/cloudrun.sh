@@ -54,7 +54,7 @@ gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$SA" 
 
 echo "== Building and starting the app (first time about 10 minutes)"
 gcloud run deploy "$SERVICE" --source . --region "$REGION" --quiet \
-  --allow-unauthenticated --port 3000 --cpu 1 --memory 1Gi \
+  --allow-unauthenticated --port 3000 --cpu 1 --memory 2Gi \
   --min-instances 0 --max-instances 1 --execution-environment gen2 \
   --set-secrets "$SECRETS" \
   --add-volume "name=data,type=cloud-storage,bucket=$BUCKET" \

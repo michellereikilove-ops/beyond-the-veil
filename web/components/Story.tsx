@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { getNarrator, narrate } from "@/lib/narrator";
+import { Narration } from "@/lib/narrator";
 import { glyph } from "@/lib/glyph";
 
 /** The story's journey: Sun and Moon, then each planet from closest out, laid on a
@@ -27,51 +26,38 @@ export function Story({ text, title = "The story of today", listenText = "Listen
   const [showText, setShowText] = useState(!collapsible);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [supported, setSupported] = useState(true);
-  const [narrator, setNarrator] = useState("Selene");
-  const utter = useRef<SpeechSynthesisUtterance | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const narration = useRef<Narration | null>(null);
   // Listening reads the summary first, then the story, as one piece.
   const spoken = intro ? `${intro}\n\n${text}` : text;
   const minutes = Math.max(1, Math.round(spoken.split(/\s+/).length / 130));
 
   useEffect(() => {
-    setSupported(typeof window !== "undefined" && "speechSynthesis" in window);
-    setNarrator(getNarrator().name);
-    return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
-    };
-  }, []);
-
-  useEffect(() => {
-    // New story text: stop anything still playing.
-    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    // New story text (or leaving the page): stop anything still playing.
     setPlaying(false);
     setProgress(0);
+    return () => { narration.current?.stop(); narration.current = null; };
   }, [spoken]);
 
   function toggle() {
-    const synth = window.speechSynthesis;
+    const n = narration.current;
     if (playing) {
-      synth.pause();
+      n?.pause();
       setPlaying(false);
       return;
     }
-    if (synth.paused && utter.current) {
-      synth.resume();
-      setPlaying(true);
-      return;
-    }
-    synth.cancel();
-    const u = narrate(spoken);
-    u.onboundary = (e) => setProgress(Math.min(1, e.charIndex / spoken.length));
-    u.onend = () => {
-      setPlaying(false);
-      setProgress(0);
-      utter.current = null;
-    };
-    utter.current = u;
-    synth.speak(u);
+    setError("");
     setPlaying(true);
+    if (n) { n.resume(); return; }
+    const fresh = new Narration(spoken, {
+      progress: setProgress,
+      loading: setLoading,
+      end: () => { setPlaying(false); setProgress(0); narration.current = null; },
+      error: (msg) => { setError(msg); setPlaying(false); narration.current?.stop(); narration.current = null; },
+    });
+    narration.current = fresh;
+    void fresh.start();
   }
 
   return (
@@ -93,8 +79,8 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           day's planets, in the order the story visits them. The path draws in gold
           and each planet lights up as the narration reaches it. */}
       <div className="player-row" style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <button type="button" onClick={toggle} disabled={!supported} className={playing ? "halo playing" : "halo"}
-          aria-label={playing ? "Pause the story" : "Listen to the story"} style={{ cursor: supported ? "pointer" : "not-allowed" }}>
+        <button type="button" onClick={toggle} className={playing ? "halo playing" : "halo"} aria-busy={loading}
+          aria-label={playing ? "Pause the story" : "Listen to the story"} style={{ cursor: "pointer" }}>
           {playing ? (
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="3.5" height="14" rx="1" /><rect x="14" y="5" width="3.5" height="14" rx="1" /></svg>
           ) : (
@@ -121,9 +107,10 @@ export function Story({ text, title = "The story of today", listenText = "Listen
           })}
         </svg>
       </div>
-      {!supported && <span style={{ font: "600 13px var(--body)", color: "var(--cream)", textAlign: "center" }}>Listening isn’t available in this browser</span>}
+      {playing && loading && <span aria-live="polite" className="muted" style={{ font: "400 12px var(--body)", textAlign: "center" }}>Warming up the voice…</span>}
+      {error && <span role="alert" style={{ font: "500 13px var(--body)", color: "var(--cream)", textAlign: "center" }}>{error}</span>}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "4px 12px" }}>
-        <span className="muted" style={{ font: "400 12px var(--body)" }}>{heading !== undefined ? <Link href="/settings#narrator">Change voice</Link> : <>{minutes} min · {narrator} · <Link href="/settings#narrator">voice</Link></>}</span>
+        {heading === undefined && <span className="muted" style={{ font: "400 12px var(--body)" }}>{minutes} min listen</span>}
       {collapsible && (
         <button type="button" onClick={() => setShowText(!showText)} aria-expanded={showText} aria-controls="story-text"
           style={{ display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", padding: "2px 8px",

@@ -1,56 +1,102 @@
 "use client";
 
-/** Narrator presets. Until a cloud voice is chosen (Google Chirp 3 HD or ElevenLabs), each
- * narrator is the device's own speech voice with its own pace and pitch. */
-export interface Narrator { id: string; name: string; desc: string; rate: number; pitch: number }
+/**
+ * The narrator: one soft, natural female voice (Kat, 2026-12-19), made by the chart engine
+ * (engine/bv_engine/voice.py). The story is spoken in short passages; the next passage is
+ * fetched while the current one plays, so listening starts within a few seconds.
+ */
+type Passage = { id: string; chars: number };
 
-export const NARRATORS: Narrator[] = [
-  { id: "selene", name: "Selene", desc: "Soft and warm", rate: 0.86, pitch: 1.0 },
-  { id: "aurora", name: "Aurora", desc: "Bright and clear", rate: 0.95, pitch: 1.12 },
-  { id: "nyx", name: "Nyx", desc: "Low and calm", rate: 0.8, pitch: 0.86 },
-];
+export class Narration {
+  private audio = new Audio();
+  private passages: Passage[] = [];
+  private urls = new Map<number, Promise<string>>();
+  private index = 0;
+  private done = 0; // characters already spoken
+  private total = 1;
+  private stopped = false;
+  private paused = false;
 
-const KEY = "bv-narrator";
-const VOICE_KEY = "bv-voice";
-// Soft female voices that ship with common devices, best first.
-const PREFERRED = /(samantha|ava|allison|serena|victoria|karen|moira|tessa|zira|aria|jenny|libby|sonia|natasha|google uk english female|google us english|female)/i;
+  constructor(
+    private text: string,
+    private on: { progress: (p: number) => void; end: () => void; loading: (l: boolean) => void; error: (msg: string) => void },
+  ) {
+    this.audio.preload = "auto";
+    this.audio.addEventListener("timeupdate", () => {
+      const p = this.passages[this.index];
+      const d = this.audio.duration;
+      if (!p || !d || !isFinite(d)) return;
+      this.on.progress(Math.min(1, (this.done + p.chars * (this.audio.currentTime / d)) / this.total));
+    });
+    this.audio.addEventListener("ended", () => {
+      this.done += this.passages[this.index]?.chars ?? 0;
+      this.index += 1;
+      if (this.index < this.passages.length) void this.playCurrent();
+      else { this.on.progress(1); this.on.end(); }
+    });
+  }
 
-export function getNarrator(): Narrator {
-  const id = typeof window !== "undefined" ? localStorage.getItem(KEY) : null;
-  return NARRATORS.find((n) => n.id === id) ?? NARRATORS[0];
-}
+  /** Starts from the beginning. */
+  async start() {
+    this.on.loading(true);
+    try {
+      const r = await fetch("/api/voice", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: this.text }),
+      });
+      if (!r.ok) throw new Error(`voice ${r.status}`);
+      this.passages = (await r.json()).passages as Passage[];
+      this.total = Math.max(1, this.passages.reduce((n, p) => n + p.chars, 0));
+      if (!this.stopped && this.passages.length) await this.playCurrent();
+    } catch {
+      this.fail();
+    }
+  }
 
-export function setNarrator(id: string) { localStorage.setItem(KEY, id); }
+  pause() { this.paused = true; this.audio.pause(); }
 
-export function getVoiceName(): string | null { return localStorage.getItem(VOICE_KEY); }
+  resume() {
+    this.paused = false;
+    if (this.audio.src) void this.audio.play().catch(() => this.fail());
+  }
 
-export function setVoiceName(name: string | null) {
-  if (name) localStorage.setItem(VOICE_KEY, name); else localStorage.removeItem(VOICE_KEY);
-}
+  stop() {
+    this.stopped = true;
+    this.audio.pause();
+    for (const u of this.urls.values()) u.then(URL.revokeObjectURL, () => {});
+    this.urls.clear();
+  }
 
-export function englishVoices(): SpeechSynthesisVoice[] {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return [];
-  return window.speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
-}
+  private url(i: number): Promise<string> {
+    let u = this.urls.get(i);
+    if (!u) {
+      u = fetch(`/api/voice/${this.passages[i].id}.mp3`).then((r) => {
+        if (!r.ok) throw new Error(`voice ${r.status}`);
+        return r.blob();
+      }).then((b) => URL.createObjectURL(b));
+      u.catch(() => {});
+      this.urls.set(i, u);
+    }
+    return u;
+  }
 
-export function pickVoice(): SpeechSynthesisVoice | null {
-  const voices = englishVoices();
-  const chosen = getVoiceName();
-  return voices.find((v) => v.name === chosen) ?? voices.find((v) => PREFERRED.test(v.name)) ?? voices[0] ?? null;
-}
+  private async playCurrent() {
+    const i = this.index;
+    this.on.loading(true);
+    try {
+      const src = await this.url(i);
+      if (this.stopped || i !== this.index) return;
+      this.audio.src = src;
+      this.on.loading(false);
+      if (!this.paused) await this.audio.play();
+      if (i + 1 < this.passages.length) void this.url(i + 1); // ready before this one ends
+    } catch {
+      this.fail();
+    }
+  }
 
-/** An utterance in the chosen narrator's voice. */
-export function narrate(text: string, narrator: Narrator = getNarrator()): SpeechSynthesisUtterance {
-  const u = new SpeechSynthesisUtterance(text);
-  const v = pickVoice();
-  if (v) u.voice = v;
-  u.rate = narrator.rate;
-  u.pitch = narrator.pitch;
-  return u;
-}
-
-export function preview(narrator: Narrator) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(narrate(`Hello. I'm ${narrator.name}. Breathe in, and let's read your sky together.`, narrator));
+  private fail() {
+    if (this.stopped) return;
+    this.on.loading(false);
+    this.on.error("The narrator couldn’t start. Please try again in a moment.");
+  }
 }

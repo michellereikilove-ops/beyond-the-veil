@@ -16,7 +16,7 @@ RUN python -m venv /venv && /venv/bin/pip install --no-cache-dir "setuptools<70"
  && /venv/bin/pip install --no-cache-dir --no-build-isolation pyswisseph==2.10.3.2 \
  && /venv/bin/pip install --no-cache-dir -r requirements.txt
 COPY engine/scripts ./scripts
-RUN bash scripts/fetch_ephe.sh
+RUN bash scripts/fetch_ephe.sh && bash scripts/fetch_voice.sh
 
 FROM python:3.13-slim-bookworm
 COPY --from=web /usr/local/bin/node /usr/local/bin/node
@@ -24,6 +24,7 @@ COPY --from=engine /venv /venv
 WORKDIR /app
 COPY engine/ ./engine/
 COPY --from=engine /engine/ephe ./engine/ephe
+COPY --from=engine /engine/voice ./engine/voice
 COPY --from=web /web/.next/standalone ./web
 COPY scripts/start.sh ./start.sh
 ENV PORT=3000 \

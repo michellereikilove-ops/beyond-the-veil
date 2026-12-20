@@ -195,9 +195,11 @@ builds count against Cloud Build's free minutes).
   server or the app-store build.
 - **Widgets**: `GET /api/widget` feeds the small and medium widget previews.
   Real home and lock screen widgets come with the app-store packaging.
-- **Narrator**: Selene, Aurora and Nyx are pace and pitch settings on the
-  device's own speech voices (pick the exact voice in Settings), until a cloud
-  voice is chosen.
+- **Narrator**: one soft female voice, "Heart" from the open Kokoro model
+  (Apache-2.0), made by the engine on its own CPU (`engine/bv_engine/voice.py`,
+  `POST /api/voice` then `GET /api/voice/<id>.mp3`). No voice service or cost.
+  The model (~350 MB) downloads with `engine/scripts/fetch_voice.sh`; the
+  Docker image does this itself. Spoken passages are kept for 10 days.
 
 ## Tests
 
