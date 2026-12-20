@@ -1,3 +1,4 @@
+import re
 from dataclasses import replace
 from datetime import datetime, timezone
 
@@ -116,12 +117,18 @@ def test_story_is_weather_report_of_houses_and_influences():
     for tradition in ("western", "vedic"):
         r = today(b, tradition, "2026-12-18", use_cache=False)
         s = r["story"]
-        assert s.startswith("Here is the sky you get to work with")
+        assert s.startswith("Take a breath")
         paras = s.split("\n\n")
-        assert paras[0].count("The Sun is in") == 1 and "The Moon is in" in paras[0]
-        assert paras[1].startswith("Now the planets through your houses")
-        assert paras[1].index("Mercury,") < paras[1].index("Venus,") < paras[1].index("Saturn,")
-        assert paras[2].startswith("Here are today's key aspects")
+        assert paras[0].count("The Sun is in") == 1 and "She is in" in paras[0]
+        assert "closest planet" in paras[1]
+        assert paras[1].index("Mercury") < paras[1].index("Venus") < paras[1].index("Saturn")
+        assert "threads" in paras[2] and "The strongest is" in paras[2]
         assert paras[-1].startswith("Your most beneficial alignment today")
-        assert paras[-1].count(".") == 1
+        assert paras[-1].count(".") == 1 and "flow with ease" in paras[-1]
         assert not NUMBER_RE.search(s)
+        # Kat (2026-12-19): no back-to-back repeats, and the summary is not read twice.
+        sentences = [x.strip() for x in re.split(r"(?<=[.:])\s+", s) if x.strip()]
+        assert len(sentences) == len(set(sentences))
+        for x, y in zip(sentences, sentences[1:]):
+            assert x.split()[0] != y.split()[0] or x.split()[0] in ("The",), (x, y)
+        assert r["todays"].split(".")[0] not in s
